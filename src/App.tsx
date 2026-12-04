@@ -1,122 +1,178 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { type FormEvent, useCallback, useEffect, useState } from 'react'
+import { api, type Exchange, type Health, type Instrument, type Quote } from './api'
+import { formatDateTime, formatMoney } from './format'
 
-function App() {
-  const [count, setCount] = useState(0)
+function errorText(e: unknown): string {
+  return e instanceof Error ? e.message : 'Something went wrong'
+}
 
+function HealthBadge() {
+  const [health, setHealth] = useState<Health | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const check = () =>
+      api
+        .health()
+        .then((h) => {
+          setHealth(h)
+          setError(false)
+        })
+        .catch(() => setError(true))
+    check()
+    const id = setInterval(check, 10_000)
+    return () => clearInterval(id)
+  }, [])
+
+  const ok = !error && health?.status === 'ok'
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <span className={`badge ${ok ? 'ok' : 'bad'}`}>
+      API {error ? 'down' : health ? 'up' : '…'} · DB {health?.database ?? '?'}
+    </span>
   )
 }
 
-export default App
+function Instruments() {
+  const [items, setItems] = useState<Instrument[]>([])
+  const [form, setForm] = useState({ symbol: '', name: '', exchange: 'NSE' as Exchange })
+  const [error, setError] = useState('')
+
+  const load = useCallback(() => {
+    api.listInstruments().then(setItems).catch((e) => setError(errorText(e)))
+  }, [])
+
+  useEffect(load, [load])
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    try {
+      await api.createInstrument(form)
+      setForm({ ...form, symbol: '', name: '' })
+      load()
+    } catch (err) {
+      setError(errorText(err))
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Watchlist instruments</h2>
+      <form onSubmit={submit} className="row">
+        <input
+          placeholder="Symbol (e.g. TCS)"
+          value={form.symbol}
+          onChange={(e) => setForm({ ...form, symbol: e.target.value })}
+          required
+        />
+        <input
+          placeholder="Company name"
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+          required
+        />
+        <select
+          value={form.exchange}
+          onChange={(e) => setForm({ ...form, exchange: e.target.value as Exchange })}
+        >
+          <option>NSE</option>
+          <option>BSE</option>
+        </select>
+        <button type="submit">Add</button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {items.length === 0 ? (
+        <p className="muted">No instruments yet.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Name</th>
+              <th>Exchange</th>
+              <th>Currency</th>
+              <th>Added</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((i) => (
+              <tr key={i.id}>
+                <td>{i.symbol}</td>
+                <td>{i.name}</td>
+                <td>{i.exchange}</td>
+                <td>{i.currency}</td>
+                <td>{formatDateTime(i.created_at)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  )
+}
+
+function QuoteLookup() {
+  const [symbol, setSymbol] = useState('')
+  const [exchange, setExchange] = useState<Exchange>('NSE')
+  const [quote, setQuote] = useState<Quote | null>(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    setQuote(null)
+    setLoading(true)
+    try {
+      setQuote(await api.getQuote(symbol.trim(), exchange))
+    } catch (err) {
+      setError(errorText(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2>Quote lookup</h2>
+      <form onSubmit={submit} className="row">
+        <input
+          placeholder="Symbol (e.g. RELIANCE)"
+          value={symbol}
+          onChange={(e) => setSymbol(e.target.value)}
+          required
+        />
+        <select value={exchange} onChange={(e) => setExchange(e.target.value as Exchange)}>
+          <option>NSE</option>
+          <option>BSE</option>
+        </select>
+        <button type="submit" disabled={loading}>
+          {loading ? 'Loading…' : 'Get quote'}
+        </button>
+      </form>
+      {error && <p className="error">{error}</p>}
+      {quote && (
+        <p className="quote">
+          <strong>
+            {quote.symbol} ({quote.exchange})
+          </strong>{' '}
+          {formatMoney(quote.price, quote.currency)}{' '}
+          <span className="muted">as of {formatDateTime(quote.as_of)} · ~15 min delayed</span>
+        </p>
+      )}
+    </section>
+  )
+}
+
+export default function App() {
+  return (
+    <main>
+      <header className="row between">
+        <h1>Retcom</h1>
+        <HealthBadge />
+      </header>
+      <QuoteLookup />
+      <Instruments />
+    </main>
+  )
+}
