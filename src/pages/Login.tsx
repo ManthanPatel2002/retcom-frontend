@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { errText } from '../ctx/toast'
+import { Logo } from '../components/icons'
 import { api } from '../lib/http'
 
 export function Login() {
@@ -28,8 +29,14 @@ export function Login() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit}>
-        <h1 className="brand">RET<span>COM</span> <span className="paper-flag">PAPER</span></h1>
-        <p className="muted">Practice trading with virtual money and live market data.</p>
+        <div className="brand" style={{ padding: 0 }}>
+          <Logo />
+          <div>
+            <div className="name">Nakshatra AI</div>
+            <div className="sub">Advisor · NSE / BSE · <span className="paper-flag">PAPER</span></div>
+          </div>
+        </div>
+        <p className="muted">Research, paper trade and review with live market data. Orders are paper only.</p>
         <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} />
         <input type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required maxLength={128} />
         {err && <div className="error">{err}</div>}

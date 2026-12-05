@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import * as S from './schemas'
 
-const BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
+export const BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 
 export class ApiError extends Error {
   status: number
@@ -13,7 +13,7 @@ export class ApiError extends Error {
   }
 }
 
-function csrf(): string {
+export function csrf(): string {
   const m = /(?:^|;\s*)rc_csrf=([^;]+)/.exec(document.cookie)
   return m?.[1] ? decodeURIComponent(m[1]) : ''
 }
@@ -41,7 +41,7 @@ function message(status: number, body: unknown): string {
   return status >= 500 ? 'Server problem. Try again.' : `Request failed (${status})`
 }
 
-async function call<T>(
+export async function call<T>(
   schema: z.ZodType<T>,
   path: string,
   init: RequestInit = {},
@@ -67,7 +67,7 @@ async function call<T>(
   return parsed.data
 }
 
-const json = (b: unknown): RequestInit => ({ body: JSON.stringify(b) })
+export const json = (b: unknown): RequestInit => ({ body: JSON.stringify(b) })
 const Any = z.record(z.string(), z.unknown())
 const None = z.undefined()
 
@@ -82,6 +82,7 @@ export interface OrderInput {
   trigger?: string
   exits?: { target?: string; stop?: string; trail?: string }
   amo?: boolean
+  tag?: string
 }
 
 export const api = {

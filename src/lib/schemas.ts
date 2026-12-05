@@ -199,10 +199,378 @@ export const EngineEvent = z.object({
   data: z.record(z.string(), z.unknown()),
 })
 
+// ---------------------------------------------------------------- system + market (Nakshatra UI)
+export const MarketStatus = z.object({
+  phase: z.enum([
+    'weekend', 'holiday', 'closed', 'pre_open', 'pre_open_match', 'open', 'closing_auction', 'post_close',
+  ]),
+  is_live: z.boolean(),
+  trading_day: z.boolean(),
+  next_open: z.string(),
+  last_close: z.string(),
+  holiday_list_verified: z.boolean(),
+  server_time: z.string(),
+})
+export type MarketStatus = z.infer<typeof MarketStatus>
+
+export const SystemStatus = z.object({
+  market: MarketStatus,
+  feed: z.object({
+    state: z.enum(['live', 'replay', 'stale', 'idle', 'down']),
+    source: z.string(),
+    connected: z.number(),
+    subscribed: z.number(),
+    last_tick: z.string().nullable(),
+    updated: z.string().nullable(),
+  }),
+  broker: z.object({ provider: z.string(), session_ok: z.boolean(), mode: z.literal('paper_only') }),
+  advisor: z.object({
+    available: z.boolean(),
+    last_run: z
+      .object({
+        id: z.string(),
+        type: z.string(),
+        status: z.string(),
+        started_at: z.string(),
+        finished_at: z.string().nullable(),
+      })
+      .nullable()
+      .optional(),
+  }),
+  news: z.object({ available: z.boolean(), last_fetch: z.string().nullable().optional() }),
+  ask: z.object({ configured: z.boolean(), model: z.string() }),
+})
+export type SystemStatus = z.infer<typeof SystemStatus>
+
+export const IndexRow = z.object({
+  key: z.string(),
+  label: z.string(),
+  token: z.string().nullable(),
+  status: z.enum(['ok', 'last_close', 'no_data', 'missing']),
+  ltp: numOrNull.optional(),
+  prev_close: numOrNull.optional(),
+  change: numOrNull.optional(),
+  change_pct: numOrNull.optional(),
+  ts: z.string().nullable().optional(),
+  group: z.enum(['headline', 'sector']).optional(),
+  sector: z.string().optional(),
+})
+export type IndexRow = z.infer<typeof IndexRow>
+
+export const IndexPayload = z.object({ market_phase: z.string(), rows: z.array(IndexRow) })
+export type IndexPayload = z.infer<typeof IndexPayload>
+
+export const Movers = z.object({
+  universe: z.string(),
+  universe_size: z.number(),
+  with_quotes: z.number(),
+  gainers: z.array(IndexRow),
+  losers: z.array(IndexRow),
+})
+export type Movers = z.infer<typeof Movers>
+
+/** Generic UI event (agent activity, recs, alerts, jobs): validated loosely, rendered defensively. */
+export const UiEvent = z.record(z.string(), z.unknown())
+export type UiEvent = z.infer<typeof UiEvent>
+
 export const WsMessage = z.union([
   z.object({ ch: z.literal('quotes'), data: z.record(z.string(), Tick) }),
   z.object({ ch: z.literal('funds'), account_id: z.string(), data: Funds }),
   z.object({ ch: z.literal('account'), data: EngineEvent }),
+  z.object({ ch: z.literal('system'), ts: z.string(), data: SystemStatus }),
+  z.object({ ch: z.literal('indices'), ts: z.string(), data: z.array(IndexRow) }),
+  z.object({
+    ch: z.enum(['agent', 'recs', 'alerts', 'jobs']),
+    ts: z.string(),
+    data: UiEvent,
+  }),
   z.object({ error: z.string() }),
 ])
 export type WsMessage = z.infer<typeof WsMessage>
+
+// ---------------------------------------------------------------- advisor
+const dec = num
+export const RunInfo = z.object({
+  id: z.string(),
+  type: z.string(),
+  status: z.string(),
+  started_at: z.string(),
+  finished_at: z.string().nullable(),
+  notes: z.string().optional(),
+})
+export type RunInfo = z.infer<typeof RunInfo>
+
+export const RecStyle = z.enum(['intraday', 'swing', 'long_term', 'options'])
+export type RecStyle = z.infer<typeof RecStyle>
+
+export const RecCard = z.object({
+  id: z.string(),
+  run_id: z.string(),
+  created_at: z.string(),
+  valid_until: z.string(),
+  live: z.boolean(),
+  status: z.string(),
+  style: RecStyle,
+  timeframe: z.string(),
+  strategy_id: z.string(),
+  strategy_version: z.number(),
+  symbol: z.string(),
+  exchange: z.string(),
+  segment: z.string(),
+  sector: z.string(),
+  option: z
+    .object({ expiry: z.string().nullable().optional(), strike: z.string().nullable().optional(), type: z.string().nullable().optional() })
+    .nullable(),
+  side: z.enum(['BUY', 'SELL']),
+  entry_type: z.string(),
+  entry: dec,
+  stop_loss: dec,
+  targets: z.array(z.object({ price: dec, pct_qty: z.number() })),
+  quantity: z.number(),
+  lots: z.number(),
+  lot_size: z.number(),
+  risk_inr: numOrNull,
+  risk_pct: dec,
+  reward_risk: numOrNull,
+  costs_est_inr: numOrNull,
+  confidence: dec,
+  confidence_band: z.string(),
+  confidence_note: z.string(),
+  why: z.string(),
+  phase: z.string(),
+  currency: z.literal('INR'),
+})
+export type RecCard = z.infer<typeof RecCard>
+
+export const RecList = z.object({ as_of: z.string(), items: z.array(RecCard) })
+
+export const RecSummary = z.object({
+  open_total: z.number(),
+  by_style: z.array(z.object({ key: RecStyle, label: z.string(), blurb: z.string(), count: z.number() })),
+  vetoed_24h: z.number(),
+  last_run: RunInfo.nullable(),
+})
+export type RecSummary = z.infer<typeof RecSummary>
+
+export const Factor = z.object({
+  label: z.string(),
+  status: z.enum(['ok', 'missing']),
+  score: z.number().nullable(),
+  agents: z.array(z.string()),
+  biases: z.array(z.string().nullable()).optional(),
+})
+export type Factor = z.infer<typeof Factor>
+
+export const RecDetail = RecCard.extend({
+  headline: z.string(),
+  reasons: z.record(z.string(), z.array(z.string())),
+  factors: z.array(Factor),
+  risk_check: z.object({
+    verdict: z.string().nullable().optional(),
+    reasons: z.array(z.string()),
+    risk_inr: numOrNull,
+    risk_pct: dec,
+    event_mode: z.string().nullable().optional(),
+  }),
+  confidence_parts: z.record(z.string(), z.unknown()),
+  evidence: z.record(z.string(), z.unknown()),
+  invalidation: z.object({ text: z.string(), rule: z.string() }).nullable().optional(),
+  news_check: z.string().nullable().optional(),
+  events_in_window: z.array(z.string()),
+  regime: z.record(z.string(), z.unknown()),
+  knowledge_used: z.array(z.string()),
+  missing_inputs: z.array(z.string()),
+  lifecycle: z.array(
+    z.object({ at: z.string(), event: z.string(), price: numOrNull, quantity: z.number().nullable(), note: z.string() }),
+  ),
+  outcome: z
+    .object({ net_pnl: numOrNull, r_multiple: numOrNull, exit_reason: z.string().nullable(), exit_at: z.string().nullable() })
+    .nullable(),
+})
+export type RecDetail = z.infer<typeof RecDetail>
+
+export const Activity = z.object({
+  items: z.array(
+    z.object({ at: z.string(), kind: z.string(), text: z.string(), symbol: z.string().optional(), net_pnl: numOrNull.optional(), rec_id: z.string().optional() }).passthrough(),
+  ),
+})
+export type Activity = z.infer<typeof Activity>
+
+const MetricsZ = z.object({
+  n: z.number(),
+  wins: z.number(),
+  win_rate: numOrNull,
+  expectancy_r: numOrNull,
+  avg_win_r: numOrNull,
+  avg_loss_r: numOrNull,
+  profit_factor: numOrNull,
+  net_pnl_inr: numOrNull,
+  max_drawdown_inr: numOrNull,
+  sample_ok: z.boolean(),
+  ci90_low_r: numOrNull,
+})
+export type Metrics = z.infer<typeof MetricsZ>
+export const Performance = z.object({
+  window_days: z.number().nullable(),
+  overall: MetricsZ,
+  by_strategy: z.record(z.string(), MetricsZ),
+  note: z.string(),
+})
+export type Performance = z.infer<typeof Performance>
+
+export const RiskToday = z.object({
+  currency: z.literal('INR'),
+  daily_cap_inr: numOrNull,
+  daily_cap_pct: dec,
+  realised_loss_today_inr: numOrNull,
+  open_risk_inr: numOrNull,
+  used_pct: dec,
+  equity_inr: numOrNull,
+  capital_inr: numOrNull,
+  open_positions: z.number(),
+  phase: z.string(),
+  risk_per_trade_pct: dec,
+})
+export type RiskToday = z.infer<typeof RiskToday>
+
+export const Overlays = z.object({
+  symbol: z.string(),
+  markers: z.array(z.object({ at: z.string(), event: z.string(), side: z.string(), price: numOrNull, confidence: dec, rec_id: z.string() })),
+  levels: z.array(z.object({ rec_id: z.string(), side: z.string(), entry: dec, stop_loss: dec, targets: z.array(dec), live: z.boolean() })),
+})
+export type Overlays = z.infer<typeof Overlays>
+
+export const Regime = z.object({
+  latest: z
+    .object({ as_of: z.string(), source: z.string(), run_id: z.string().nullable(), regime: z.record(z.string(), z.unknown()) })
+    .nullable(),
+})
+export type Regime = z.infer<typeof Regime>
+
+export const Vetoes = z.object({
+  items: z.array(z.object({ at: z.string(), symbol: z.string(), strategy_id: z.string(), reasons: z.array(z.string()), run_id: z.string() })),
+})
+
+// ---------------------------------------------------------------- charts, strategies, news, broker
+export const Tf = z.enum(['1m', '5m', '15m', '1h', '1d'])
+export type Tf = z.infer<typeof Tf>
+const serie = z.array(numOrNull)
+export const CandleSeries = z.object({
+  token: z.string(),
+  tf: Tf,
+  bars: z.array(z.tuple([z.string(), num, num, num, num, z.number()])),
+  indicators: z.object({ ema20: serie, ema50: serie, rsi14: serie, adx14: serie, vwap: serie.optional() }),
+  last_ts: z.string().nullable(),
+})
+export type CandleSeries = z.infer<typeof CandleSeries>
+
+export const Leaderboard = z.object({
+  as_of: z.string(),
+  items: z.array(
+    z.object({
+      strategy_id: z.string(),
+      version: z.number().nullable(),
+      status: z.string(),
+      paper: MetricsZ.nullable(),
+      backtest_oos: z.record(z.string(), z.unknown()).nullable(),
+      passed_backtest_gates: z.boolean(),
+    }),
+  ),
+})
+export type Leaderboard = z.infer<typeof Leaderboard>
+
+export const NewsItem = z.object({
+  id: z.number(),
+  title: z.string(),
+  summary: z.string(),
+  url: z.string().url().startsWith('https://').nullable(),
+  source: z.string(),
+  published_at: z.string(),
+  published_estimated: z.boolean(),
+  region: z.string(),
+  impact: z.string(),
+  impact_reason: z.string(),
+  categories: z.array(z.string()),
+  sectors: z.array(z.string()),
+  symbols: z.array(z.string()),
+})
+export type NewsItem = z.infer<typeof NewsItem>
+export const NewsList = z.object({ items: z.array(NewsItem) })
+export const CalendarList = z.object({
+  items: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      country: z.string(),
+      category: z.string(),
+      impact: z.string(),
+      scheduled_at: z.string(),
+      status: z.string(),
+      period: z.string().nullable(),
+      unit: z.string().nullable(),
+      consensus: numOrNull,
+      actual: numOrNull,
+      previous: numOrNull,
+      source: z.string(),
+    }),
+  ),
+})
+export type CalendarList = z.infer<typeof CalendarList>
+
+export const BrokerHoldings = z.union([
+  z.object({ status: z.literal('not_available'), reason: z.string() }),
+  z
+    .object({
+      status: z.literal('ok'),
+      total_value: num,
+      day_change: numOrNull.optional(),
+      day_change_pct: numOrNull.optional(),
+      invested: numOrNull.optional(),
+      updated: z.string().optional(),
+      holdings: z
+        .array(z.object({ symbol: z.string(), qty: z.number(), avg_price: num, ltp: num, value: num, pnl: num }))
+        .optional(),
+    }),
+])
+export type BrokerHoldings = z.infer<typeof BrokerHoldings>
+
+// ---------------------------------------------------------------- ask + scan
+export const AskQuota = z.object({
+  configured: z.boolean(),
+  model: z.string(),
+  used_today: z.number(),
+  daily_limit: z.number(),
+  budget_left: z.boolean(),
+})
+export type AskQuota = z.infer<typeof AskQuota>
+export const AskEvent = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('meta'), model: z.string(), context: z.array(z.string()) }),
+  z.object({ type: z.literal('text'), text: z.string() }),
+  z.object({ type: z.literal('error'), message: z.string() }),
+  z.object({ type: z.literal('done'), status: z.string(), served_by: z.string().nullable() }),
+])
+export type AskEvent = z.infer<typeof AskEvent>
+const ScanCand = z.object({
+  symbol: z.string().nullable().optional(),
+  side: z.string().nullable().optional(),
+  setup: z.string().nullable().optional(),
+  entry: z.unknown().optional(),
+  stop_loss: z.unknown().optional(),
+  targets: z.unknown().optional(),
+})
+export const ScanResult = z.object({
+  status: z.enum(['done', 'failed']),
+  style: z.string(),
+  at: z.string(),
+  finished: z.string().optional(),
+  reason: z.string().optional(),
+  as_of: z.string().nullable().optional(),
+  universe_size: z.number().nullable().optional(),
+  n_candidates: z.number().optional(),
+  candidates: z.array(ScanCand).optional(),
+  rejected_counts: z.record(z.string(), z.number()).optional(),
+  disabled: z.string().nullable().optional(),
+})
+export type ScanResult = z.infer<typeof ScanResult>
+export const ScanState = z.object({ last: ScanResult.nullable(), retry_after_s: z.number() })
+export const ScanStart = z.object({ started: z.boolean(), style: z.string().optional(), at: z.string().optional() })

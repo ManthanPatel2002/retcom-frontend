@@ -2,17 +2,29 @@
 // Reconnects with backoff; on 4001 (access token expired) refreshes the session first.
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from 'react'
 import { tryRefresh } from '../lib/http'
-import { type Funds, type Tick, WsMessage } from '../lib/schemas'
+import { type Funds, type IndexRow, type SystemStatus, type Tick, type UiEvent, WsMessage } from '../lib/schemas'
+
+export type SubChannel = 'system' | 'indices' | 'agent' | 'recs' | 'alerts' | 'jobs'
+export interface TimedEvent {
+  ts: string
+  data: UiEvent
+}
+const EVENT_BUFFER = 50
 
 type Listener = () => void
 
 export class LiveStore {
   quotes = new Map<string, Tick>()
   funds = new Map<string, Funds>()
+  system: SystemStatus | null = null
+  systemAt: string | null = null
+  indices = new Map<string, IndexRow>() // key: "<group>:<KEY>"
+  events = new Map<SubChannel, TimedEvent[]>()
   version = 0
   eventVersion = 0
   private listeners = new Set<Listener>()
   private wanted = new Map<string, number>()
+  private channels = new Map<SubChannel, number>()
   private ws: WebSocket | null = null
   private account: string | null = null
   private stopped = false
@@ -44,6 +56,24 @@ export class LiveStore {
     }
   }
 
+  /** Reference-counted channel subscription; returns the release function. */
+  sub(ch: SubChannel): () => void {
+    const n = this.channels.get(ch) ?? 0
+    this.channels.set(ch, n + 1)
+    if (n === 0) this.send({ op: 'sub', ch })
+    return () => {
+      const left = (this.channels.get(ch) ?? 1) - 1
+      if (left <= 0) {
+        this.channels.delete(ch)
+        this.send({ op: 'unsub', ch })
+      } else this.channels.set(ch, left)
+    }
+  }
+
+  private send(msg: object) {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(msg))
+  }
+
   setAccount(id: string | null) {
     this.account = id
     if (id && this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify({ op: 'account', account_id: id }))
@@ -68,6 +98,7 @@ export class LiveStore {
       this.status = 'live'
       this.sendTokens()
       this.setAccount(this.account)
+      for (const ch of this.channels.keys()) this.send({ op: 'sub', ch })
       this.emit()
     }
     ws.onmessage = (ev: MessageEvent<string>) => {
@@ -83,7 +114,16 @@ export class LiveStore {
       if ('ch' in msg) {
         if (msg.ch === 'quotes') for (const [k, v] of Object.entries(msg.data)) this.quotes.set(k, v)
         else if (msg.ch === 'funds') this.funds.set(msg.account_id, msg.data)
-        else this.eventVersion++
+        else if (msg.ch === 'system') {
+          this.system = msg.data
+          this.systemAt = msg.ts
+        } else if (msg.ch === 'indices') {
+          for (const r of msg.data) this.indices.set(`${r.group ?? 'headline'}:${r.key}`, r)
+        } else if (msg.ch === 'account') this.eventVersion++
+        else {
+          const buf = [{ ts: msg.ts, data: msg.data }, ...(this.events.get(msg.ch) ?? [])]
+          this.events.set(msg.ch, buf.slice(0, EVENT_BUFFER))
+        }
         this.emit()
       }
     }
@@ -140,4 +180,32 @@ export function useLiveStatus(): LiveStore['status'] {
   const s = useStore()
   useSyncExternalStore(s.subscribe, s.snapshot)
   return s.status
+}
+
+/** Subscribe to a server channel while the component is mounted. */
+export function useChannel(ch: SubChannel): void {
+  const s = useStore()
+  useEffect(() => s.sub(ch), [s, ch])
+}
+
+export function useLiveSystem(): { data: SystemStatus | null; at: string | null } {
+  const s = useStore()
+  useChannel('system')
+  useSyncExternalStore(s.subscribe, s.snapshot)
+  return { data: s.system, at: s.systemAt }
+}
+
+/** Live index rows pushed by the server (merged over the REST snapshot by the caller). */
+export function useLiveIndices(): Map<string, IndexRow> {
+  const s = useStore()
+  useChannel('indices')
+  useSyncExternalStore(s.subscribe, s.snapshot)
+  return s.indices
+}
+
+export function useLiveEvents(ch: Exclude<SubChannel, 'system' | 'indices'>): TimedEvent[] {
+  const s = useStore()
+  useChannel(ch)
+  useSyncExternalStore(s.subscribe, s.snapshot)
+  return s.events.get(ch) ?? []
 }

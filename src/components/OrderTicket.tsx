@@ -22,19 +22,19 @@ export function TicketProvider({ children }: { children: ReactNode }) {
 
 const isDeriv = (i: Instrument) => ['FUT', 'CE', 'PE'].includes(i.kind)
 
-function Ticket({ inst, side: side0, qty: qty0, product: p0, onClose }: TicketOpen & { onClose: () => void }) {
+function Ticket({ inst, side: side0, qty: qty0, product: p0, from, onClose }: TicketOpen & { onClose: () => void }) {
   const { account } = useSession()
   const toast = useToast()
   const qc = useQueryClient()
   const deriv = isDeriv(inst)
   const [side, setSide] = useState<Side>(side0)
   const [product, setProduct] = useState<OrderInput['product']>(p0 ?? (deriv ? 'NRML' : 'CNC'))
-  const [type, setType] = useState<OrderInput['order_type']>('MARKET')
+  const [type, setType] = useState<OrderInput['order_type']>(from ? 'LIMIT' : 'MARKET')
   const [lots, setLots] = useState(Math.max(1, Math.round((qty0 ?? inst.lot_size) / inst.lot_size)))
-  const [price, setPrice] = useState('')
+  const [price, setPrice] = useState(from?.price ?? '')
   const [trigger, setTrigger] = useState('')
-  const [target, setTarget] = useState('')
-  const [stop, setStop] = useState('')
+  const [target, setTarget] = useState(from?.target ?? '')
+  const [stop, setStop] = useState(from?.stop ?? '')
   const [trail, setTrail] = useState('')
   const [ioc, setIoc] = useState(false)
   const [amo, setAmo] = useState(false)
@@ -53,6 +53,7 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, onClose }: TicketOp
     const order: OrderInput = {
       token: inst.token, side, qty, order_type: type, product, validity: ioc ? 'IOC' : 'DAY', amo,
     }
+    if (from) order.tag = `rec:${from.recId}`
     if (type === 'LIMIT' || type === 'SL') order.price = price
     if (type === 'SL' || type === 'SL_M') order.trigger = trigger
     if (target || stop || trail) {
@@ -97,6 +98,12 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, onClose }: TicketOp
           </div>
         </header>
         <div className="body">
+          {from && (
+            <div className="note small-text" role="note">
+              From AI advice: {from.label}. Entry, stop and target are pre-filled; check them before you
+              submit.{from.riskInr ? ` Planned risk ₹${from.riskInr}.` : ''} Paper order only.
+            </div>
+          )}
           <div className="seg">
             {(deriv ? (['NRML', 'MIS'] as const) : (['CNC', 'MIS'] as const)).map((p) => (
               <button type="button" key={p} className={product === p ? 'on' : ''} onClick={() => setProduct(p)}>
