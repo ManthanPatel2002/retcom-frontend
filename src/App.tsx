@@ -1,178 +1,86 @@
-import { type FormEvent, useCallback, useEffect, useState } from 'react'
-import { api, type Exchange, type Health, type Instrument, type Quote } from './api'
-import { formatDateTime, formatMoney } from './format'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, type ReactNode, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { TicketProvider } from './components/OrderTicket'
+import { Shell } from './components/Shell'
+import { Loading } from './components/states'
+import { ToastProvider } from './components/ui'
+import { useSession } from './ctx/session'
+import { LiveProvider } from './lib/live'
+import { SessionProvider } from './lib/session'
+import { CommandCenter } from './pages/CommandCenter'
+import { Login } from './pages/Login'
+import { StrategyProvider } from './pages/strategy-store'
 
-function errorText(e: unknown): string {
-  return e instanceof Error ? e.message : 'Something went wrong'
+const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.Advisor })))
+const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
+const StrategyLab = lazy(() => import('./pages/StrategyLab').then((m) => ({ default: m.StrategyLab })))
+const PaperDesk = lazy(() => import('./pages/PaperDesk').then((m) => ({ default: m.PaperDesk })))
+const Explore = lazy(() => import('./pages/Market').then((m) => ({ default: m.Explore })))
+const Screener = lazy(() => import('./pages/Market').then((m) => ({ default: m.Screener })))
+const WatchlistPage = lazy(() => import('./pages/Market').then((m) => ({ default: m.WatchlistPage })))
+const Portfolio = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Portfolio })))
+const Analytics = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Analytics })))
+const News = lazy(() => import('./pages/Reports').then((m) => ({ default: m.News })))
+const AlertsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.AlertsPage })))
+const SettingsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.SettingsPage })))
+const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 5_000, retry: 1, refetchOnWindowFocus: false } },
+})
+
+function Lazy({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<div className="card"><Loading rows={6} /></div>}>{children}</Suspense>
 }
 
-function HealthBadge() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    const check = () =>
-      api
-        .health()
-        .then((h) => {
-          setHealth(h)
-          setError(false)
-        })
-        .catch(() => setError(true))
-    check()
-    const id = setInterval(check, 10_000)
-    return () => clearInterval(id)
-  }, [])
-
-  const ok = !error && health?.status === 'ok'
+function Routed() {
+  const { account } = useSession()
   return (
-    <span className={`badge ${ok ? 'ok' : 'bad'}`}>
-      API {error ? 'down' : health ? 'up' : '…'} · DB {health?.database ?? '?'}
-    </span>
+    <LiveProvider account={account?.id ?? null}>
+      <TicketProvider>
+        <StrategyProvider>
+          <Shell>
+            <Routes>
+              <Route path="/" element={<CommandCenter />} />
+              <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
+              <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
+              <Route path="/lab" element={<Lazy><StrategyLab /></Lazy>} />
+              <Route path="/paper" element={<Lazy><PaperDesk /></Lazy>} />
+              <Route path="/explore" element={<Lazy><Explore /></Lazy>} />
+              <Route path="/screener" element={<Lazy><Screener /></Lazy>} />
+              <Route path="/watchlist" element={<Lazy><WatchlistPage /></Lazy>} />
+              <Route path="/portfolio" element={<Lazy><Portfolio /></Lazy>} />
+              <Route path="/analytics" element={<Lazy><Analytics /></Lazy>} />
+              <Route path="/news" element={<Lazy><News /></Lazy>} />
+              <Route path="/alerts" element={<Lazy><AlertsPage /></Lazy>} />
+              <Route path="/settings" element={<Lazy><SettingsPage /></Lazy>} />
+              <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Shell>
+        </StrategyProvider>
+      </TicketProvider>
+    </LiveProvider>
   )
 }
 
-function Instruments() {
-  const [items, setItems] = useState<Instrument[]>([])
-  const [form, setForm] = useState({ symbol: '', name: '', exchange: 'NSE' as Exchange })
-  const [error, setError] = useState('')
-
-  const load = useCallback(() => {
-    api.listInstruments().then(setItems).catch((e) => setError(errorText(e)))
-  }, [])
-
-  useEffect(load, [load])
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setError('')
-    try {
-      await api.createInstrument(form)
-      setForm({ ...form, symbol: '', name: '' })
-      load()
-    } catch (err) {
-      setError(errorText(err))
-    }
-  }
-
-  return (
-    <section className="card">
-      <h2>Watchlist instruments</h2>
-      <form onSubmit={submit} className="row">
-        <input
-          placeholder="Symbol (e.g. TCS)"
-          value={form.symbol}
-          onChange={(e) => setForm({ ...form, symbol: e.target.value })}
-          required
-        />
-        <input
-          placeholder="Company name"
-          value={form.name}
-          onChange={(e) => setForm({ ...form, name: e.target.value })}
-          required
-        />
-        <select
-          value={form.exchange}
-          onChange={(e) => setForm({ ...form, exchange: e.target.value as Exchange })}
-        >
-          <option>NSE</option>
-          <option>BSE</option>
-        </select>
-        <button type="submit">Add</button>
-      </form>
-      {error && <p className="error">{error}</p>}
-      {items.length === 0 ? (
-        <p className="muted">No instruments yet.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Symbol</th>
-              <th>Name</th>
-              <th>Exchange</th>
-              <th>Currency</th>
-              <th>Added</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((i) => (
-              <tr key={i.id}>
-                <td>{i.symbol}</td>
-                <td>{i.name}</td>
-                <td>{i.exchange}</td>
-                <td>{i.currency}</td>
-                <td>{formatDateTime(i.created_at)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </section>
-  )
-}
-
-function QuoteLookup() {
-  const [symbol, setSymbol] = useState('')
-  const [exchange, setExchange] = useState<Exchange>('NSE')
-  const [quote, setQuote] = useState<Quote | null>(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setError('')
-    setQuote(null)
-    setLoading(true)
-    try {
-      setQuote(await api.getQuote(symbol.trim(), exchange))
-    } catch (err) {
-      setError(errorText(err))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return (
-    <section className="card">
-      <h2>Quote lookup</h2>
-      <form onSubmit={submit} className="row">
-        <input
-          placeholder="Symbol (e.g. RELIANCE)"
-          value={symbol}
-          onChange={(e) => setSymbol(e.target.value)}
-          required
-        />
-        <select value={exchange} onChange={(e) => setExchange(e.target.value as Exchange)}>
-          <option>NSE</option>
-          <option>BSE</option>
-        </select>
-        <button type="submit" disabled={loading}>
-          {loading ? 'Loading…' : 'Get quote'}
-        </button>
-      </form>
-      {error && <p className="error">{error}</p>}
-      {quote && (
-        <p className="quote">
-          <strong>
-            {quote.symbol} ({quote.exchange})
-          </strong>{' '}
-          {formatMoney(quote.price, quote.currency)}{' '}
-          <span className="muted">as of {formatDateTime(quote.as_of)} · ~15 min delayed</span>
-        </p>
-      )}
-    </section>
-  )
+function Gate() {
+  const { user, loading } = useSession()
+  if (loading) return <div className="login"><span className="muted">Loading…</span></div>
+  return user ? <Routed /> : <Login />
 }
 
 export default function App() {
   return (
-    <main>
-      <header className="row between">
-        <h1>Retcom</h1>
-        <HealthBadge />
-      </header>
-      <QuoteLookup />
-      <Instruments />
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <BrowserRouter>
+          <SessionProvider>
+            <Gate />
+          </SessionProvider>
+        </BrowserRouter>
+      </ToastProvider>
+    </QueryClientProvider>
   )
 }

@@ -1,0 +1,51 @@
+// Nakshatra UI endpoints (system, market, advisor, strategies, ...). Every response is zod-checked.
+import { z } from 'zod'
+import { call, json } from './http'
+import * as S from './schemas'
+
+export const ui = {
+  system: () => call(S.SystemStatus, '/system/status'),
+  marketStatus: () => call(S.MarketStatus, '/market/status'),
+  indices: () => call(S.IndexPayload, '/market/indices'),
+  sectors: () => call(S.IndexPayload, '/market/sectors'),
+  movers: (n = 5) => call(S.Movers, `/market/movers?n=${n}`),
+  screener: () => call(S.Screener, '/market/screener'),
+  settings: () => call(S.UserSettings, '/settings'),
+  saveSettings: (body: { risk: S.RiskPrefs; notifications: S.NotifyPrefs }) =>
+    call(S.UserSettings, '/settings', { method: 'PUT', ...json(body) }),
+  alerts: () => call(S.Alerts, '/alerts'),
+  addAlert: (body: { token: string; op: 'above' | 'below'; price: string; note: string }) =>
+    call(S.AlertRule, '/alerts/rules', { method: 'POST', ...json(body) }),
+  deleteAlert: (id: number) => call(z.undefined(), `/alerts/rules/${id}`, { method: 'DELETE' }),
+
+  recs: (style?: S.RecStyle, scope: 'live' | 'all' = 'live', limit = 30) =>
+    call(S.RecList, `/advisor/recommendations?scope=${scope}&limit=${limit}${style ? `&style=${style}` : ''}`),
+  recSummary: () => call(S.RecSummary, '/advisor/recommendations/summary'),
+  rec: (id: string) => call(S.RecDetail, `/advisor/recommendations/${encodeURIComponent(id)}`),
+  activity: (limit = 20) => call(S.Activity, `/advisor/activity?limit=${limit}`),
+  performance: (windowDays?: number) =>
+    call(S.Performance, `/advisor/performance${windowDays ? `?window_days=${windowDays}` : ''}`),
+  riskToday: () => call(S.RiskToday, '/advisor/risk/today'),
+  overlays: (symbol: string) => call(S.Overlays, `/advisor/overlays/${encodeURIComponent(symbol)}`),
+  regime: () => call(S.Regime, '/advisor/regime'),
+  vetoes: (limit = 20) => call(S.Vetoes, `/advisor/vetoes?limit=${limit}`),
+
+  candles: (token: string, tf: S.Tf, days: number) =>
+    call(S.CandleSeries, `/market/candles/${encodeURIComponent(token)}?tf=${tf}&days=${days}`),
+  leaderboard: () => call(S.Leaderboard, '/strategies/leaderboard'),
+  news: (params: { limit?: number; impact?: string; symbol?: string; sector?: string } = {}) => {
+    const q = new URLSearchParams()
+    for (const [k, v] of Object.entries(params)) if (v !== undefined) q.set(k, String(v))
+    return call(S.NewsList, `/news?${q.toString()}`)
+  },
+  calendar: (days = 14) => call(S.CalendarList, `/news/calendar?days=${days}`),
+  brokerHoldings: () => call(S.BrokerHoldings, '/broker/holdings'),
+  registry: () => call(S.Registry, '/strategies/registry'),
+  changes: (limit = 30) => call(S.Changes, `/strategies/changes?limit=${limit}`),
+  backtestState: () => call(S.BacktestState, '/strategies/backtest'),
+  backtest: (step = 5) => call(S.JobStart, '/strategies/backtest', { method: 'POST', ...json({ step }) }),
+  journal: (account: string, days = 90) => call(S.Journal, `/accounts/${encodeURIComponent(account)}/journal?days=${days}`),
+  askQuota: () => call(S.AskQuota, '/advisor/ask/quota'),
+  scanState: () => call(S.ScanState, '/advisor/scan'),
+  scan: (style: 'swing' | 'long_term') => call(S.ScanStart, '/advisor/scan', { method: 'POST', ...json({ style }) }),
+}

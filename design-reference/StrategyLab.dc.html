@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nakshatra AI — Strategy Lab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0814}
+a{color:#C4A6FF;text-decoration:none}a:hover{color:#FFFFFF}
+.card{background:#150F22;border:1px solid #2A2140;border-radius:16px;padding:18px;box-sizing:border-box;min-width:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#A89BC2;font-weight:600}
+.h{font-family:'Space Grotesk',sans-serif;margin:0;font-weight:600;color:#F5F1FF}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#BDB1D6;font-size:14px;font-weight:500;min-height:44px;box-sizing:border-box}
+.nav:hover{background:#1E1631;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;font:600 13px Inter,sans-serif;border:1px solid #3A2D5C;background:#1C1530;color:#EDE9F6;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#0C0814;color:#EDE9F6;font-family:Inter,sans-serif;display:flex;flex-wrap:wrap">
+<nav aria-label="Main" style="flex:1 1 232px;max-width:100%;background:#100B1B;border-right:1px solid #221A36;padding:22px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 8px 22px">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#2B1F4A"></rect><path d="M17 6l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#9B6BFF"></path><circle cx="25" cy="9" r="3" fill="#FF3D6E"></circle></svg>
+    <div><div class="h" style="font-size:17px">Nakshatra AI</div><div style="font-size:11px;color:#A89BC2">Advisor · NSE / BSE</div></div>
+  </div>
+  <a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Command Center</a>
+  <a class="nav" href="Advisor.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"></path></svg>AI Advisor<span style="margin-left:auto;background:#FF3D6E;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px">6</span></a>
+  <a class="nav" href="OptionChain.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M12 3v18"></path></svg>Option Chain</a>
+  <a class="nav" href="StrategyLab.dc.html" aria-current="page" style="background:#2B1F4A;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"></path></svg>Strategy Lab</a>
+  <a class="nav" href="PaperTrading.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 13l2 2 4-4"></path></svg>Paper Trading</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>Screener</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9v9z"></path></svg>Portfolio</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"></path></svg>Alerts</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg>Settings &amp; Broker</a>
+  <div style="margin-top:auto;padding:14px;border-radius:14px;background:#1A1229;border:1px solid #3A2D5C">
+    <div class="lbl" style="color:#C4A6FF">Agent status</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#3DDC97"></span>Scanning · 1,842 symbols</div>
+    <div style="font-size:12px;color:#A89BC2;margin-top:4px">Last sync 0.4s ago · WebSocket live</div>
+  </div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:22px 28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    <div style="flex:1 1 300px"><div class="lbl">Strategy Lab · self-improving agent</div><h1 class="h" style="font-size:28px;margin-top:4px">ORB Breakout <span style="color:#C4A6FF">v7</span></h1></div>
+    <button class="btn">Clone</button><button class="btn">Run backtest</button>
+    <button class="btn" style="background:#FF3D6E;border-color:#FF3D6E;color:#fff">+ New strategy</button>
+  </header>
+
+  <section class="card" aria-label="Improvement loop" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:10px;flex:1 1 150px"><span style="width:30px;height:30px;border-radius:50%;background:#2B1F4A;color:#C4A6FF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">✓</span><div><div style="font-weight:600;font-size:14px">1 · Build</div><div style="font-size:12px;color:#A89BC2">Rules + risk</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex:1 1 150px"><span style="width:30px;height:30px;border-radius:50%;background:#2B1F4A;color:#C4A6FF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">✓</span><div><div style="font-weight:600;font-size:14px">2 · Backtest</div><div style="font-size:12px;color:#A89BC2">3 yrs · 1,204 trades</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex:1 1 150px"><span style="width:30px;height:30px;border-radius:50%;background:#9B6BFF;color:#0C0814;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">3</span><div><div style="font-weight:600;font-size:14px">3 · Paper trade</div><div style="font-size:12px;color:#C4A6FF">Day 9 of 20 · live feed</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex:1 1 150px"><span style="width:30px;height:30px;border-radius:50%;border:1.5px solid #3A2D5C;color:#A89BC2;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">4</span><div><div style="font-weight:600;font-size:14px">4 · Review</div><div style="font-size:12px;color:#A89BC2">Agent grades trades</div></div></div>
+    <div style="display:flex;align-items:center;gap:10px;flex:1 1 150px"><span style="width:30px;height:30px;border-radius:50%;border:1.5px solid #FF3D6E;color:#FF8FA8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">5</span><div><div style="font-weight:600;font-size:14px">5 · Improve</div><div style="font-size:12px;color:#A89BC2">Propose v8 → loop</div></div></div>
+  </section>
+
+  <section style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <div style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><h2 class="h" style="font-size:16px">Equity curve · v7 vs v6</h2>
+          <div style="margin-left:auto;display:flex;gap:14px;font-size:12px;color:#BDB1D6"><span><b style="color:#9B6BFF">━</b> v7 (current)</span><span><b style="color:#7A6E94">┅</b> v6</span></div></div>
+        <svg viewBox="0 0 700 200" style="width:100%;height:auto;display:block;margin-top:10px" role="img" aria-label="Sample equity curve: v7 above v6">
+          <line x1="0" x2="700" y1="50" y2="50" stroke="#221A36"></line><line x1="0" x2="700" y1="110" y2="110" stroke="#221A36"></line><line x1="0" x2="700" y1="170" y2="170" stroke="#221A36"></line>
+          <path d="M10.0 184.1 L21.5 179.5 L33.1 169.0 L44.6 173.0 L56.1 184.9 L67.6 184.7 L79.2 179.1 L90.7 167.6 L102.2 178.4 L113.7 190.0 L125.3 182.3 L136.8 176.8 L148.3 161.1 L159.8 150.7 L171.4 150.8 L182.9 152.5 L194.4 126.8 L205.9 128.7 L217.5 135.3 L229.0 145.4 L240.5 143.6 L252.0 141.2 L263.6 143.7 L275.1 143.3 L286.6 139.8 L298.1 132.2 L309.7 120.7 L321.2 117.8 L332.7 134.1 L344.2 126.4 L355.8 139.2 L367.3 140.0 L378.8 153.3 L390.3 152.3 L401.9 158.9 L413.4 155.9 L424.9 123.2 L436.4 122.8 L448.0 113.7 L459.5 125.6 L471.0 127.4 L482.5 120.1 L494.1 120.1 L505.6 115.6 L517.1 113.7 L528.6 122.5 L540.2 116.2 L551.7 123.1 L563.2 104.1 L574.7 108.1 L586.3 100.5 L597.8 99.6 L609.3 89.5 L620.8 94.4 L632.4 83.9 L643.9 84.1 L655.4 71.0 L666.9 64.1 L678.5 61.8 L690.0 68.4" stroke="#7A6E94" stroke-width="2" fill="none" stroke-dasharray="4 4"></path><path d="M10.0 181.3 L21.5 176.5 L33.1 166.6 L44.6 169.0 L56.1 178.1 L67.6 176.8 L79.2 171.1 L90.7 160.5 L102.2 168.6 L113.7 177.3 L125.3 169.8 L136.8 164.1 L148.3 149.9 L159.8 140.2 L171.4 139.2 L182.9 139.7 L194.4 117.0 L205.9 117.6 L217.5 122.2 L229.0 129.6 L240.5 127.1 L252.0 124.1 L263.6 125.2 L275.1 123.9 L286.6 119.9 L298.1 112.5 L309.7 101.8 L321.2 98.3 L332.7 111.1 L344.2 103.6 L355.8 113.4 L367.3 113.0 L378.8 123.2 L390.3 121.4 L401.9 125.9 L413.4 122.4 L424.9 93.8 L436.4 92.5 L448.0 83.8 L459.5 92.8 L471.0 93.4 L482.5 86.2 L494.1 85.2 L505.6 80.4 L517.1 77.8 L528.6 84.2 L540.2 77.8 L551.7 82.6 L563.2 65.7 L574.7 68.0 L586.3 60.7 L597.8 58.9 L609.3 49.3 L620.8 52.5 L632.4 42.6 L643.9 41.8 L655.4 29.8 L666.9 22.9 L678.5 20.0 L690.0 24.6" stroke="#9B6BFF" stroke-width="2.6" fill="none"></path>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px">
+          <div style="background:#120C1D;border-radius:10px;padding:10px"><div class="lbl">Net return</div><div class="mono" style="font-size:17px;color:#6FE8B4;margin-top:2px">+18.4%</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:10px"><div class="lbl">Win rate</div><div class="mono" style="font-size:17px;margin-top:2px">58.2%</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:10px"><div class="lbl">Profit factor</div><div class="mono" style="font-size:17px;margin-top:2px">1.91</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:10px"><div class="lbl">Max drawdown</div><div class="mono" style="font-size:17px;color:#FF8FA8;margin-top:2px">−6.7%</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:10px"><div class="lbl">Sharpe</div><div class="mono" style="font-size:17px;margin-top:2px">1.62</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h" style="font-size:16px">Rules</h2>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px;font-size:13px">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="lbl" style="width:70px">Universe</span><span style="background:#1C1530;border:1px solid #3A2D5C;border-radius:8px;padding:6px 10px">Nifty 100</span><span style="background:#1C1530;border:1px solid #3A2D5C;border-radius:8px;padding:6px 10px">Avg vol &gt; 10 L</span></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="lbl" style="width:70px">Entry</span><span style="background:#123D2D;color:#B6F3D7;border-radius:8px;padding:6px 10px">Price &gt; 15m opening range high</span><span style="color:#A89BC2">AND</span><span style="background:#123D2D;color:#B6F3D7;border-radius:8px;padding:6px 10px">Volume &gt; 1.5× avg</span><span style="color:#A89BC2">AND</span><span style="background:#123D2D;color:#B6F3D7;border-radius:8px;padding:6px 10px">Above VWAP</span><button class="btn" style="min-height:30px;font-size:12px;border-style:dashed">+ condition</button></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="lbl" style="width:70px">Exit</span><span style="background:#4A1427;color:#FFC2CF;border-radius:8px;padding:6px 10px">SL 1.2 × ATR</span><span style="background:#4A1427;color:#FFC2CF;border-radius:8px;padding:6px 10px">Target 2.4 × ATR</span><span style="background:#4A1427;color:#FFC2CF;border-radius:8px;padding:6px 10px">Time exit 15:10</span></div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span class="lbl" style="width:70px">Risk</span><span style="background:#2B1F4A;color:#DCD3EE;border-radius:8px;padding:6px 10px">1% capital / trade</span><span style="background:#2B1F4A;color:#DCD3EE;border-radius:8px;padding:6px 10px">Max 4 open</span><span style="background:#2B1F4A;color:#DCD3EE;border-radius:8px;padding:6px 10px">Daily stop −2.5%</span></div>
+        </div>
+      </div>
+    </div>
+
+    <aside style="flex:2 1 360px;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="border-color:#4A3A78;background:#171028">
+        <div style="display:flex;align-items:center;gap:8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C4A6FF" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"></path></svg><div class="lbl" style="color:#C4A6FF">Agent proposal · v8</div></div>
+        <h2 class="h" style="font-size:19px;margin-top:8px">Skip breakouts when India VIX &gt; 17</h2>
+        <p style="font-size:13px;color:#DCD3EE;line-height:1.55;margin:8px 0 0">In the last 40 paper trades, 9 of 14 losers came on high-VIX mornings where the breakout reversed within 20 minutes. Filtering them out in backtest:</p>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px">
+          <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Win rate</div><div class="mono" style="font-size:14px;margin-top:2px">58→63%</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Max DD</div><div class="mono" style="font-size:14px;margin-top:2px;color:#6FE8B4">−6.7→−4.9</div></div>
+          <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Trades</div><div class="mono" style="font-size:14px;margin-top:2px;color:#FF8FA8">−18%</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn" style="flex:1 1 150px;background:#9B6BFF;border-color:#9B6BFF;color:#0C0814">Accept → paper test v8</button>
+          <button class="btn" style="flex:0 1 100px">Reject</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="h" style="font-size:16px">Version history</h2>
+        <ol style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:0;font-size:13px">
+          <li style="display:flex;gap:12px;padding:8px 0;border-left:2px solid #9B6BFF;padding-left:14px;margin-left:6px"><b style="width:28px;color:#C4A6FF">v7</b><span style="flex:1">ATR-based stop instead of fixed %</span><span class="mono" style="color:#6FE8B4">PF 1.91</span></li>
+          <li style="display:flex;gap:12px;padding:8px 0;border-left:2px solid #3A2D5C;padding-left:14px;margin-left:6px"><b style="width:28px;color:#A89BC2">v6</b><span style="flex:1">Added VWAP filter</span><span class="mono" style="color:#6FE8B4">PF 1.58</span></li>
+          <li style="display:flex;gap:12px;padding:8px 0;border-left:2px solid #3A2D5C;padding-left:14px;margin-left:6px"><b style="width:28px;color:#A89BC2">v5</b><span style="flex:1">Volume confirmation 1.5×</span><span class="mono" style="color:#6FE8B4">PF 1.34</span></li>
+          <li style="display:flex;gap:12px;padding:8px 0;border-left:2px solid #3A2D5C;padding-left:14px;margin-left:6px"><b style="width:28px;color:#A89BC2">v4</b><span style="flex:1">Rolled back: 5m range</span><span class="mono" style="color:#FF8FA8">PF 0.92</span></li>
+          <li style="display:flex;gap:12px;padding:8px 0;border-left:2px solid #3A2D5C;padding-left:14px;margin-left:6px"><b style="width:28px;color:#A89BC2">v1</b><span style="flex:1">Plain 15m ORB</span><span class="mono" style="color:#A89BC2">PF 1.08</span></li>
+        </ol>
+      </div>
+    </aside>
+  </section>
+  <div style="font-size:11px;color:#8E82A8">Sample data. Agent proposals only go live after paper results pass your promotion rules.</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

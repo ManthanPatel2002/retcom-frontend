@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nakshatra AI — AI Advisor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0814}
+a{color:#C4A6FF;text-decoration:none}a:hover{color:#FFFFFF}
+.card{background:#150F22;border:1px solid #2A2140;border-radius:16px;padding:18px;box-sizing:border-box;min-width:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#A89BC2;font-weight:600}
+.h{font-family:'Space Grotesk',sans-serif;margin:0;font-weight:600;color:#F5F1FF}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#BDB1D6;font-size:14px;font-weight:500;min-height:44px;box-sizing:border-box}
+.nav:hover{background:#1E1631;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;font:600 13px Inter,sans-serif;border:1px solid #3A2D5C;background:#1C1530;color:#EDE9F6;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#0C0814;color:#EDE9F6;font-family:Inter,sans-serif;display:flex;flex-wrap:wrap">
+<nav aria-label="Main" style="flex:1 1 232px;max-width:100%;background:#100B1B;border-right:1px solid #221A36;padding:22px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 8px 22px">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#2B1F4A"></rect><path d="M17 6l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#9B6BFF"></path><circle cx="25" cy="9" r="3" fill="#FF3D6E"></circle></svg>
+    <div><div class="h" style="font-size:17px">Nakshatra AI</div><div style="font-size:11px;color:#A89BC2">Advisor · NSE / BSE</div></div>
+  </div>
+  <a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Command Center</a>
+  <a class="nav" href="Advisor.dc.html" aria-current="page" style="background:#2B1F4A;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"></path></svg>AI Advisor<span style="margin-left:auto;background:#FF3D6E;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px">6</span></a>
+  <a class="nav" href="OptionChain.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M12 3v18"></path></svg>Option Chain</a>
+  <a class="nav" href="StrategyLab.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"></path></svg>Strategy Lab</a>
+  <a class="nav" href="PaperTrading.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 13l2 2 4-4"></path></svg>Paper Trading</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>Screener</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9v9z"></path></svg>Portfolio</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"></path></svg>Alerts</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg>Settings &amp; Broker</a>
+  <div style="margin-top:auto;padding:14px;border-radius:14px;background:#1A1229;border:1px solid #3A2D5C">
+    <div class="lbl" style="color:#C4A6FF">Agent status</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#3DDC97"></span>Scanning · 1,842 symbols</div>
+    <div style="font-size:12px;color:#A89BC2;margin-top:4px">Last sync 0.4s ago · WebSocket live</div>
+  </div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:22px 28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+  <header style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px">
+    <div style="flex:1 1 300px"><div class="lbl">AI Advisor · recommendation engine</div><h1 class="h" style="font-size:28px;margin-top:4px">What should I trade next?</h1></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn">Risk profile: Moderate</button>
+      <button class="btn">Capital ₹ 5,00,000</button>
+      <button class="btn" style="background:#FF3D6E;border-color:#FF3D6E;color:#fff">Re-scan market</button>
+    </div>
+  </header>
+
+  <div role="tablist" aria-label="Trading style" style="display:flex;gap:6px;flex-wrap:wrap;background:#150F22;border:1px solid #2A2140;border-radius:14px;padding:6px;align-self:flex-start">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+      <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="display:inline-block;{{t.style}}">{{t.label}} <span style="opacity:.7;font-weight:500">{{t.count}}</span></button>
+    </sc-for>
+  </div>
+
+  <section style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <div style="flex:3 1 520px;min-width:0;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#A89BC2"><span>{{blurb}}</span><span style="margin-left:auto" class="mono">Updated 15:30:02</span></div>
+      <sc-for list="{{recs}}" as="r" hint-placeholder-count="3">
+        <button onClick="{{r.pick}}" style="display:block;{{r.cardStyle}}">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+            <div style="width:42px;height:42px;border-radius:12px;background:#2B1F4A;display:flex;align-items:center;justify-content:center;font:700 13px 'Space Grotesk';color:#C4A6FF">{{r.ini}}</div>
+            <div style="flex:1 1 180px;min-width:0">
+              <div style="font:600 16px 'Space Grotesk';color:#F5F1FF">{{r.sym}}</div>
+              <div style="font-size:12px;color:#A89BC2">{{r.name}}</div>
+            </div>
+            <span style="display:inline-block;{{r.sideStyle}}">{{r.side}}</span>
+            <div style="text-align:right;min-width:92px"><div class="lbl">Confidence</div><div class="mono" style="font-size:20px;font-weight:600;color:#F5F1FF">{{r.conf}}%</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px">
+            <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Entry</div><div class="mono" style="font-size:14px;margin-top:2px">{{r.entry}}</div></div>
+            <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Stop-loss</div><div class="mono" style="font-size:14px;margin-top:2px;color:#FF8FA8">{{r.sl}}</div></div>
+            <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Target</div><div class="mono" style="font-size:14px;margin-top:2px;color:#6FE8B4">{{r.tgt}}</div></div>
+            <div style="background:#120C1D;border-radius:10px;padding:8px 10px"><div class="lbl">Risk : Reward</div><div class="mono" style="font-size:14px;margin-top:2px">{{r.rr}}</div></div>
+          </div>
+          <div style="font-size:13px;color:#BDB1D6;margin-top:12px;line-height:1.5">{{r.why}}</div>
+        </button>
+      </sc-for>
+    </div>
+
+    <aside aria-label="Recommendation detail" style="flex:2 1 360px;min-width:0;display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="border-color:#4A3A78">
+        <div style="display:flex;align-items:center;gap:10px"><div class="lbl" style="color:#C4A6FF">Why the agent likes it</div><span class="mono" style="margin-left:auto;font-size:12px;color:#A89BC2">{{cur.sym}}</span></div>
+        <h2 class="h" style="font-size:20px;margin-top:8px">{{cur.headline}}</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <sc-for list="{{cur.factors}}" as="f" hint-placeholder-count="4">
+            <div>
+              <div style="display:flex;font-size:13px"><span>{{f.k}}</span><span class="mono" style="margin-left:auto;color:#C4A6FF">{{f.v}}</span></div>
+              <div style="height:6px;background:#2A2140;border-radius:6px;margin-top:5px"><div style="display:block;{{f.bar}}"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top:16px;padding:12px;border-radius:12px;background:#1A0F1A;border:1px solid #5A1E35;font-size:13px;color:#FFC2CF;line-height:1.5"><b style="color:#FF8FA8">Risk check · </b>{{cur.risk}}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <a class="btn" href="PaperTrading.dc.html" style="flex:1 1 130px;background:#9B6BFF;border-color:#9B6BFF;color:#0C0814">Paper trade it</a>
+          <button class="btn" style="flex:1 1 130px;background:#FF3D6E;border-color:#FF3D6E;color:#fff">Review live order</button>
+          <button class="btn" aria-label="Set price alert" style="width:44px;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"></path></svg></button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px">
+        <div class="lbl" style="color:#C4A6FF">Ask Nakshatra</div>
+        <div style="align-self:flex-end;max-width:85%;background:#2B1F4A;border-radius:14px 14px 4px 14px;padding:10px 12px;font-size:13px">Should I hold {{cur.sym}} over the weekend?</div>
+        <div style="max-width:92%;background:#1C1530;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;line-height:1.5;color:#DCD3EE">{{cur.answer}}</div>
+        <label style="display:flex;gap:8px;align-items:center;background:#120C1D;border:1px solid #2A2140;border-radius:12px;padding:4px 4px 4px 12px">
+          <input aria-label="Message the agent" placeholder="Ask about any stock, strategy or option…" style="flex:1;min-width:0;background:none;border:0;color:#EDE9F6;font:14px Inter;outline:none;min-height:36px">
+          <button class="btn" aria-label="Send" style="width:40px;padding:0;background:#9B6BFF;border:0;color:#0C0814"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+        </label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn" style="min-height:32px;font-size:12px">Compare with sector</button>
+          <button class="btn" style="min-height:32px;font-size:12px">Show past similar setups</button>
+          <button class="btn" style="min-height:32px;font-size:12px">Hedge with options</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+  <div style="font-size:11px;color:#8E82A8">Sample data. Recommendations are generated by your agent for research and paper trading; not investment advice.</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { tab: 'swing', pick: 0 }; }
+  renderVals() {
+    const F = (a,b,c,d) => [['Technical structure',a],['Fundamentals',b],['News & sentiment',c],['Options / FII flow',d]].map(([k,v]) => ({ k, v: v + '/100', bar: 'height:6px;border-radius:6px;background:#9B6BFF;width:' + v + '%' }));
+    const data = {
+      intraday: { label: 'Intraday', blurb: 'Setups for the next session, closed before 3:15 PM.', recs: [
+        { sym:'HDFCBANK', name:'HDFC Bank · Banking', side:'BUY', conf:74, entry:'1,742', sl:'1,731', tgt:'1,768', rr:'1 : 2.4', why:'Opening-range breakout above Friday high with rising volume; Bank Nifty leading.', headline:'Breakout with sector tailwind', factors:F(81,70,64,77), risk:'Position sized to ₹ 4,000 risk (0.8% of capital). Auto-exit 3:15 PM.', answer:'It is an intraday idea, so the agent squares off by 3:15 PM — nothing is held overnight.' },
+        { sym:'SBIN', name:'State Bank of India · PSU Bank', side:'BUY', conf:66, entry:'812', sl:'805', tgt:'828', rr:'1 : 2.3', why:'VWAP reclaim pattern; PSU bank index up 3 sessions straight.', headline:'VWAP reclaim in strong group', factors:F(72,63,58,66), risk:'Skip if gap-up above 1.5%; risk ₹ 3,500.', answer:'Intraday only. If you want a swing version, switch to the Swing tab.' },
+        { sym:'WIPRO', name:'Wipro · IT', side:'SELL', conf:62, entry:'Below 548', sl:'554', tgt:'536', rr:'1 : 2.0', why:'IT sector weakest on the board; lower-high formed on 15m.', headline:'Short in the weakest sector', factors:F(68,55,49,61), risk:'Short-sell intraday only; broker MIS margin required.', answer:'Short positions must be squared off same day in the cash segment.' } ] },
+      swing: { label: 'Swing', blurb: 'Holding period 3–15 trading days.', recs: [
+        { sym:'TATAMOTORS', name:'Tata Motors · Auto', side:'BUY', conf:82, entry:'962', sl:'938', tgt:'1,010', rr:'1 : 2.0', why:'Weekly flag breakout, auto sector strongest; delivery volume 1.8× 20-day average.', headline:'Flag breakout, strongest sector', factors:F(86,74,79,72), risk:'Earnings in 9 days — agent will tighten stop to cost before results.', answer:'Yes, the stop sits below the flag low at 938, so weekend gap risk is limited to about 2.5%.' },
+        { sym:'INFY', name:'Infosys · IT', side:'SELL', conf:69, entry:'Below 1,858', sl:'1,884', tgt:'1,805', rr:'1 : 2.0', why:'Head-and-shoulders neckline under test; FIIs net sellers in IT for 6 sessions.', headline:'Neckline break setup', factors:F(73,61,58,70), risk:'Use futures or a bear put spread — cash short not allowed overnight.', answer:'Hold only via F&O; the agent suggests a bear put spread in the Option Chain tab.' },
+        { sym:'LT', name:'Larsen & Toubro · Infra', side:'BUY', conf:64, entry:'3,610', sl:'3,540', tgt:'3,760', rr:'1 : 2.1', why:'Pullback to rising 50-DMA with bullish engulfing candle.', headline:'Trend pullback to support', factors:F(70,77,55,52), risk:'Wait for close above 3,610 to confirm.', answer:'Agent waits for confirmation, so nothing is held until the trigger fills.' } ] },
+      invest: { label: 'Investment', blurb: 'Long-term ideas ranked on quality, growth and valuation.', recs: [
+        { sym:'ASIANPAINT', name:'Asian Paints · Consumer', side:'ACCUMULATE', conf:71, entry:'SIP 3 tranches', sl:'Review < 2,650', tgt:'3 yr view', rr:'—', why:'Valuation near 5-year low band while return ratios stay high.', headline:'Quality at a lower valuation', factors:F(48,88,60,52), risk:'Max 8% of portfolio; staggered buys over 6 weeks.', answer:'For a 3-year idea, weekend moves do not change the plan — stick to the tranches.' },
+        { sym:'POLYCAB', name:'Polycab · Capital goods', side:'BUY', conf:67, entry:'Staggered', sl:'Review < 5,900', tgt:'3 yr view', rr:'—', why:'Earnings growth above 20% for 3 years; strong balance sheet.', headline:'Compounding growth story', factors:F(62,84,66,58), risk:'High valuation — keep position size modest.', answer:'Long-term hold. The agent re-rates it after every quarterly result.' } ] },
+      options: { label: 'Options', blurb: 'Defined-risk F&O strategies from live chain data.', recs: [
+        { sym:'NIFTY 24500/24700 CE', name:'Bull call spread · weekly expiry', side:'BULLISH', conf:71, entry:'Net debit 69', sl:'Max loss ₹ 3,450', tgt:'Max profit ₹ 6,550', rr:'1 : 1.9', why:'PCR 1.21, heavy put writing at 24,300; IV rank low at 18 — cheap to buy spreads.', headline:'Cheap spread with put support', factors:F(74,50,63,82), risk:'Defined risk. Exit if Nifty closes below 24,300.', answer:'Spreads decay slower than naked calls; holding over the weekend costs about ₹ 600 theta.' },
+        { sym:'BANKNIFTY Iron Condor', name:'51,500 / 53,000 · monthly', side:'NEUTRAL', conf:63, entry:'Net credit 182', sl:'Max loss ₹ 4,770', tgt:'Max profit ₹ 2,730', rr:'1 : 0.6', why:'Range-bound for 8 sessions; IV slightly elevated vs realized.', headline:'Range trade, collect premium', factors:F(66,45,52,71), risk:'Adjust a leg if price touches 52,900 or 51,600.', answer:'Theta works for you over the weekend on a credit spread.' } ] }
+    };
+    const order = ['intraday','swing','invest','options'];
+    const tab = this.state.tab, d = data[tab];
+    const pick = Math.min(this.state.pick, d.recs.length - 1);
+    const tabs = order.map(k => ({ label: data[k].label, count: data[k].recs.length, sel: k === tab ? 'true' : 'false',
+      style: 'min-height:40px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;font:600 14px Inter;' + (k === tab ? 'background:#9B6BFF;color:#0C0814' : 'background:none;color:#BDB1D6'),
+      pick: () => this.setState({ tab: k, pick: 0 }) }));
+    const recs = d.recs.map((r, i) => {
+      const buy = /BUY|ACCUM|BULL/.test(r.side), neu = r.side === 'NEUTRAL';
+      return { ...r, ini: r.sym.slice(0,2),
+        cardStyle: 'text-align:left;width:100%;cursor:pointer;font-family:Inter;color:#EDE9F6;border-radius:16px;padding:16px 18px;box-sizing:border-box;' + (i === pick ? 'background:#1C1530;border:1.5px solid #9B6BFF' : 'background:#150F22;border:1px solid #2A2140'),
+        sideStyle: 'font:700 12px Inter;border-radius:8px;padding:6px 10px;' + (neu ? 'background:#2B1F4A;color:#C4A6FF' : buy ? 'background:#123D2D;color:#6FE8B4' : 'background:#4A1427;color:#FF9FB4'),
+        pick: () => this.setState({ pick: i }) };
+    });
+    return { tabs, recs, blurb: d.blurb, cur: recs[pick] };
+  }
+}
+</script>
+</body>
+</html>
