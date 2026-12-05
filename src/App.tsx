@@ -8,10 +8,10 @@ import { ToastProvider } from './components/ui'
 import { useSession } from './ctx/session'
 import { LiveProvider } from './lib/live'
 import { SessionProvider } from './lib/session'
-import { CommandCenter } from './pages/CommandCenter'
 import { Login } from './pages/Login'
 import { StrategyProvider } from './pages/strategy-store'
 
+const CommandCenter = lazy(() => import('./pages/CommandCenter').then((m) => ({ default: m.CommandCenter })))
 const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.Advisor })))
 const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
 const StrategyLab = lazy(() => import('./pages/StrategyLab').then((m) => ({ default: m.StrategyLab })))

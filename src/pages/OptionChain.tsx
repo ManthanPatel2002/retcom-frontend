@@ -87,20 +87,20 @@ function ChainTable({ c, view, onPick }: { c: Chain; view: View; onPick: (cell: 
   const ltpCell = (cell: ChainCell | undefined, kind: 'CE' | 'PE', strike: string, itm: boolean) => {
     const p = ltp(cell)
     const ch = chg(cell)
-    return (
-      <>
-        <td className={`num ${itm ? 'itm' : ''} ${ch === null ? '' : ch >= 0n ? 'pos' : 'neg'}`}>{ch === null ? '—' : fmt(ch)}</td>
-        <td className={`num ${itm ? 'itm' : ''}`}>
-          {cell && p ? (
-            <button className="ltp" title={`Add ${strike} ${kind} to the builder`} onClick={() => onPick(cell, kind, strike, p)}>
-              {fmt(dec(p))}
-            </button>
-          ) : (
-            '—'
-          )}
-        </td>
-      </>
+    const chgTd = <td className={`num ${itm ? 'itm' : ''} ${ch === null ? '' : ch >= 0n ? 'pos' : 'neg'}`}>{ch === null ? '—' : fmt(ch)}</td>
+    const ltpTd = (
+      <td className={`num ${itm ? 'itm' : ''}`}>
+        {cell && p ? (
+          <button className="ltp" title={`Add ${strike} ${kind} to the builder`} onClick={() => onPick(cell, kind, strike, p)}>
+            {fmt(dec(p))}
+          </button>
+        ) : (
+          '—'
+        )}
+      </td>
     )
+    // Calls read Chg, LTP towards the strike; puts mirror it (LTP, Chg).
+    return kind === 'CE' ? <>{chgTd}{ltpTd}</> : <>{ltpTd}{chgTd}</>
   }
   return (
     <div style={{ overflowX: 'auto' }}>
@@ -131,24 +131,7 @@ function ChainTable({ c, view, onPick }: { c: Chain; view: View; onPick: (cell: 
                 {cols(r.CE).map((v, i) => <td key={`c${i}`} className={`num ${ceItm ? 'itm' : ''}`}>{v}</td>)}
                 {ltpCell(r.CE, 'CE', r.strike, ceItm)}
                 <td className="num strike"><strong>{fmt(dec(r.strike), 0)}</strong></td>
-                {(() => {
-                  const p = ltp(r.PE)
-                  const ch = chg(r.PE)
-                  return (
-                    <>
-                      <td className={`num ${peItm ? 'itm' : ''}`}>
-                        {r.PE && p ? (
-                          <button className="ltp" title={`Add ${r.strike} PE to the builder`} onClick={() => r.PE && onPick(r.PE, 'PE', r.strike, p)}>
-                            {fmt(dec(p))}
-                          </button>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td className={`num ${peItm ? 'itm' : ''} ${ch === null ? '' : ch >= 0n ? 'pos' : 'neg'}`}>{ch === null ? '—' : fmt(ch)}</td>
-                    </>
-                  )
-                })()}
+                {ltpCell(r.PE, 'PE', r.strike, peItm)}
                 {[...cols(r.PE)].reverse().map((v, i) => <td key={`p${i}`} className={`num ${peItm ? 'itm' : ''}`}>{v}</td>)}
               </tr>
             )
