@@ -245,6 +245,8 @@ tr:hover td { background: rgba(155, 107, 255, .05); }
 .ticket header.SELL { background: var(--red); }
 .ticket .body { padding: 14px; display: grid; gap: 10px; }
 .ticket label, .field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.ticket label.row { display: flex; align-items: center; gap: 6px; }
+input[type='checkbox'], input[type='radio'] { width: 16px; height: 16px; min-height: 0; padding: 0; accent-color: var(--purple); }
 .wl-item { display: grid; grid-template-columns: 1fr auto; padding: 8px 12px; border-bottom: 1px solid var(--line-3); }
 .wl-item:hover { background: var(--hover); }
 .wl-item .actions { display: none; gap: 4px; }

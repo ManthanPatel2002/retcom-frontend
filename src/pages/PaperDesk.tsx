@@ -6,7 +6,7 @@ import { type FormEvent, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { EmptyState, ErrorState, Loading, QueryView } from '../components/states'
 import { SectionHead, StatCard } from '../components/widgets'
-import { useQuotes } from '../ctx/live'
+import { useEventVersion, useQuotes } from '../ctx/live'
 import { useSession } from '../ctx/session'
 import { useTicket } from '../ctx/ticket'
 import { errText, useToast } from '../ctx/toast'
@@ -16,8 +16,8 @@ import { ui } from '../lib/endpoints'
 import { usePaperFunds } from '../lib/hooks'
 import { api } from '../lib/http'
 import { openPnl } from '../lib/pnl'
-import { useInstrument, usePositions } from '../lib/queries'
-import type { Journal, Leaderboard, Position } from '../lib/schemas'
+import { useHoldings, useInstrument, usePositions } from '../lib/queries'
+import type { Journal, Leaderboard } from '../lib/schemas'
 import { istShort } from '../lib/time'
 import { FundsPage } from './Funds'
 import { OrdersPage } from './Orders'
@@ -66,7 +66,10 @@ function NewAccount({ onDone, title }: { onDone: () => void; title: string }) {
   )
 }
 
-function PosRow({ p, ltp }: { p: Position; ltp: ReturnType<typeof useQuotes> }) {
+/** Open intraday/F&O positions plus CNC holdings (delivery buys settle straight into holdings). */
+type OpenRow = { token: string; product: string; qty: number; avg_price: string; realized: string }
+
+function PosRow({ p, ltp }: { p: OpenRow; ltp: ReturnType<typeof useQuotes> }) {
   const inst = useInstrument(p.token)
   const q = ltp.get(p.token)
   const pnl = add(openPnl(p.qty, p.avg_price, q, inst.data?.multiplier ?? '1'), dec(p.realized))
@@ -83,10 +86,14 @@ function PosRow({ p, ltp }: { p: Position; ltp: ReturnType<typeof useQuotes> }) 
 
 function OpenPositions({ accountId }: { accountId: string }) {
   const pos = usePositions()
+  const hold = useHoldings()
   const toast = useToast()
   const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
-  const open = (pos.data ?? []).filter((p) => p.qty !== 0)
+  const open: OpenRow[] = [
+    ...(pos.data ?? []).filter((p) => p.qty !== 0),
+    ...(hold.data ?? []).filter((h) => h.qty > 0).map((h) => ({ token: h.token, product: 'CNC', qty: h.qty, avg_price: h.avg_price, realized: '0' })),
+  ]
   const ltp = useQuotes(open.map((p) => p.token))
 
   async function exitAll() {
@@ -96,6 +103,7 @@ function OpenPositions({ accountId }: { accountId: string }) {
       for (const p of open) await api.closePosition(accountId, p.token, p.product)
       toast(`Exit orders sent for ${open.length} position(s)`)
       void qc.invalidateQueries({ queryKey: ['positions'] })
+      void qc.invalidateQueries({ queryKey: ['holdings'] })
     } catch (e) {
       toast(errText(e), 'bad')
     } finally {
@@ -108,9 +116,9 @@ function OpenPositions({ accountId }: { accountId: string }) {
         title={`Open positions · ${open.length}`}
         right={<button className="small danger" disabled={busy || open.length === 0} onClick={() => void exitAll()}>{busy ? 'Exiting…' : 'Exit all'}</button>}
       />
-      {pos.error ? (
-        <ErrorState error={pos.error} />
-      ) : pos.isPending ? (
+      {pos.error || hold.error ? (
+        <ErrorState error={pos.error ?? hold.error} />
+      ) : pos.isPending || hold.isPending ? (
         <Loading />
       ) : open.length === 0 ? (
         <EmptyState title="No open positions" />
@@ -244,8 +252,9 @@ function PromotionGate({ lb }: { lb: Leaderboard | undefined }) {
 
 function Desk({ accountId, capital }: { accountId: string; capital: string }) {
   const funds = usePaperFunds(accountId)
-  const journal = useQuery({ queryKey: ['journal', accountId], queryFn: () => ui.journal(accountId, 90), refetchInterval: 60_000 })
-  const month = useQuery({ queryKey: ['journal', accountId, 30], queryFn: () => ui.journal(accountId, 30), refetchInterval: 60_000 })
+  const v = useEventVersion() // engine pushes (fills) bump this, so the journal refreshes on exits
+  const journal = useQuery({ queryKey: ['journal', accountId, 90, v], queryFn: () => ui.journal(accountId, 90), refetchInterval: 60_000 })
+  const month = useQuery({ queryKey: ['journal', accountId, 30, v], queryFn: () => ui.journal(accountId, 30), refetchInterval: 60_000 })
   const lb = useQuery({ queryKey: ['leaderboard', 'desk'], queryFn: ui.leaderboard })
   const f = funds.data
   const val = (k: string) => (f?.[k] ? inr(f[k]) : '—')
