@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nakshatra AI — Paper Trading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0C0814}
+a{color:#C4A6FF;text-decoration:none}a:hover{color:#FFFFFF}
+.card{background:#150F22;border:1px solid #2A2140;border-radius:16px;padding:18px;box-sizing:border-box;min-width:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#A89BC2;font-weight:600}
+.h{font-family:'Space Grotesk',sans-serif;margin:0;font-weight:600;color:#F5F1FF}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#BDB1D6;font-size:14px;font-weight:500;min-height:44px;box-sizing:border-box}
+.nav:hover{background:#1E1631;color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;font:600 13px Inter,sans-serif;border:1px solid #3A2D5C;background:#1C1530;color:#EDE9F6;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#0C0814;color:#EDE9F6;font-family:Inter,sans-serif;display:flex;flex-wrap:wrap">
+<nav aria-label="Main" style="flex:1 1 232px;max-width:100%;background:#100B1B;border-right:1px solid #221A36;padding:22px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:4px">
+  <div style="display:flex;align-items:center;gap:10px;padding:0 8px 22px">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#2B1F4A"></rect><path d="M17 6l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#9B6BFF"></path><circle cx="25" cy="9" r="3" fill="#FF3D6E"></circle></svg>
+    <div><div class="h" style="font-size:17px">Nakshatra AI</div><div style="font-size:11px;color:#A89BC2">Advisor · NSE / BSE</div></div>
+  </div>
+  <a class="nav" href="Main.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>Command Center</a>
+  <a class="nav" href="Advisor.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"></path></svg>AI Advisor<span style="margin-left:auto;background:#FF3D6E;color:#fff;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px">6</span></a>
+  <a class="nav" href="OptionChain.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M12 3v18"></path></svg>Option Chain</a>
+  <a class="nav" href="StrategyLab.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"></path></svg>Strategy Lab</a>
+  <a class="nav" href="PaperTrading.dc.html" aria-current="page" style="background:#2B1F4A;color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 13l2 2 4-4"></path></svg>Paper Trading</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-5-5"></path></svg>Screener</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 109-9v9z"></path></svg>Portfolio</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"></path></svg>Alerts</a>
+  <a class="nav" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg>Settings &amp; Broker</a>
+  <div style="margin-top:auto;padding:14px;border-radius:14px;background:#1A1229;border:1px solid #3A2D5C">
+    <div class="lbl" style="color:#C4A6FF">Agent status</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600"><span style="width:8px;height:8px;border-radius:50%;background:#3DDC97"></span>Scanning · 1,842 symbols</div>
+    <div style="font-size:12px;color:#A89BC2;margin-top:4px">Last sync 0.4s ago · WebSocket live</div>
+  </div>
+</nav>
+<main style="flex:999 1 560px;min-width:0;padding:22px 28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px">
+  <header style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+    <div style="flex:1 1 300px"><div class="lbl" style="color:#C4A6FF">Paper mode · real-time NSE prices, virtual money</div><h1 class="h" style="font-size:28px;margin-top:4px">Paper Trading Desk</h1></div>
+    <button class="btn">Export journal</button><button class="btn" style="border-color:#6B2F43;color:#FFB3C3">Reset account</button>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+    <div class="card" style="padding:14px"><div class="lbl">Virtual equity</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:4px">₹ 10,62,310</div></div>
+    <div class="card" style="padding:14px"><div class="lbl">Available margin</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:4px">₹ 7,18,900</div></div>
+    <div class="card" style="padding:14px"><div class="lbl">Unrealised P&amp;L</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:4px;color:#6FE8B4">+₹ 4,820</div></div>
+    <div class="card" style="padding:14px"><div class="lbl">Realised · month</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:4px;color:#6FE8B4">+₹ 41,260</div></div>
+    <div class="card" style="padding:14px"><div class="lbl">Trades · month</div><div class="mono" style="font-size:22px;font-weight:600;margin-top:4px">57</div></div>
+  </section>
+
+  <section style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <form aria-label="Order ticket" class="card" style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px;border-color:#4A3A78">
+      <div style="display:flex;align-items:center"><h2 class="h" style="font-size:16px">Order ticket</h2><span style="margin-left:auto;font-size:11px;font-weight:700;background:#2B1F4A;color:#C4A6FF;border-radius:6px;padding:3px 8px">PAPER</span></div>
+      <div role="group" aria-label="Side" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#120C1D;border-radius:12px;padding:4px">
+        <button type="button" class="btn" style="border:0;background:#3DDC97;color:#0C0814">BUY</button>
+        <button type="button" class="btn" style="border:0;background:none;color:#FF8FA8">SELL</button>
+      </div>
+      <label style="font-size:12px;color:#A89BC2;display:flex;flex-direction:column;gap:6px">Instrument<input value="TATAMOTORS · NSE" style="background:#120C1D;border:1px solid #2A2140;border-radius:10px;min-height:42px;padding:0 12px;color:#EDE9F6;font:600 14px Inter"></label>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+        <button type="button" class="btn" style="min-height:36px;font-size:12px">MIS</button><button type="button" class="btn" style="min-height:36px;font-size:12px;background:#2B1F4A;border-color:#9B6BFF">CNC</button><button type="button" class="btn" style="min-height:36px;font-size:12px">NRML</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <label style="font-size:12px;color:#A89BC2;display:flex;flex-direction:column;gap:6px">Qty<input value="52" class="mono" style="background:#120C1D;border:1px solid #2A2140;border-radius:10px;min-height:42px;padding:0 12px;color:#EDE9F6;font-size:14px"></label>
+        <label style="font-size:12px;color:#A89BC2;display:flex;flex-direction:column;gap:6px">Limit price<input value="962.00" class="mono" style="background:#120C1D;border:1px solid #2A2140;border-radius:10px;min-height:42px;padding:0 12px;color:#EDE9F6;font-size:14px"></label>
+        <label style="font-size:12px;color:#A89BC2;display:flex;flex-direction:column;gap:6px">Stop-loss<input value="938.00" class="mono" style="background:#120C1D;border:1px solid #5A1E35;border-radius:10px;min-height:42px;padding:0 12px;color:#FFC2CF;font-size:14px"></label>
+        <label style="font-size:12px;color:#A89BC2;display:flex;flex-direction:column;gap:6px">Target<input value="1010.00" class="mono" style="background:#120C1D;border:1px solid #2F6B54;border-radius:10px;min-height:42px;padding:0 12px;color:#B6F3D7;font-size:14px"></label>
+      </div>
+      <div style="background:#120C1D;border-radius:10px;padding:10px 12px;font-size:12px;color:#BDB1D6;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex"><span>Risk on trade</span><span class="mono" style="margin-left:auto;color:#FF8FA8">₹ 1,248 (0.12%)</span></div>
+        <div style="display:flex"><span>Source</span><span style="margin-left:auto;color:#C4A6FF">Agent pick · Swing · conf 82%</span></div>
+      </div>
+      <button type="button" class="btn" style="min-height:46px;background:#9B6BFF;border-color:#9B6BFF;color:#0C0814;font-size:14px">Place paper order</button>
+    </form>
+
+    <div style="flex:3 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid #2A2140"><h2 class="h" style="font-size:16px">Open positions</h2><span style="font-size:12px;color:#A89BC2">· 4</span><button class="btn" style="margin-left:auto;min-height:32px;font-size:12px">Exit all</button></div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;min-width:640px;border-collapse:collapse;font-size:13px">
+            <thead><tr style="text-align:left;color:#A89BC2;font-size:11px;letter-spacing:.06em;text-transform:uppercase"><th style="padding:10px 16px">Instrument</th><th style="padding:10px">Strategy</th><th style="padding:10px;text-align:right">Qty</th><th style="padding:10px;text-align:right">Avg</th><th style="padding:10px;text-align:right">LTP</th><th style="padding:10px 16px;text-align:right">P&amp;L</th></tr></thead>
+            <tbody class="mono">
+              <tr style="border-top:1px solid #1E1631"><td style="padding:10px 16px;font-family:Inter;font-weight:600">TATAMOTORS</td><td style="padding:10px;font-family:Inter;color:#C4A6FF">Swing Momentum v4</td><td style="padding:10px;text-align:right">52</td><td style="padding:10px;text-align:right">958.40</td><td style="padding:10px;text-align:right">971.20</td><td style="padding:10px 16px;text-align:right;color:#6FE8B4">+665.60</td></tr>
+              <tr style="border-top:1px solid #1E1631"><td style="padding:10px 16px;font-family:Inter;font-weight:600">NIFTY 24500/24700 CE</td><td style="padding:10px;font-family:Inter;color:#C4A6FF">Bull call spread</td><td style="padding:10px;text-align:right">75</td><td style="padding:10px;text-align:right">69.00</td><td style="padding:10px;text-align:right">88.50</td><td style="padding:10px 16px;text-align:right;color:#6FE8B4">+1,462.50</td></tr>
+              <tr style="border-top:1px solid #1E1631"><td style="padding:10px 16px;font-family:Inter;font-weight:600">LT</td><td style="padding:10px;font-family:Inter;color:#C4A6FF">Manual</td><td style="padding:10px;text-align:right">20</td><td style="padding:10px;text-align:right">3,628.00</td><td style="padding:10px;text-align:right">3,606.50</td><td style="padding:10px 16px;text-align:right;color:#FF8FA8">−430.00</td></tr>
+              <tr style="border-top:1px solid #1E1631"><td style="padding:10px 16px;font-family:Inter;font-weight:600">BANKNIFTY IC</td><td style="padding:10px;font-family:Inter;color:#C4A6FF">Iron Condor v3</td><td style="padding:10px;text-align:right">30</td><td style="padding:10px;text-align:right">182.00</td><td style="padding:10px;text-align:right">71.60</td><td style="padding:10px 16px;text-align:right;color:#6FE8B4">+3,312.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:16px">
+        <div class="card" style="flex:3 1 380px">
+          <h2 class="h" style="font-size:16px">Trade journal · graded by agent</h2>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;font-size:13px">
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:28px;height:28px;flex:none;border-radius:8px;background:#123D2D;color:#6FE8B4;display:flex;align-items:center;justify-content:center;font-weight:700">A</span><div><b>TATASTEEL</b> <span class="mono" style="color:#6FE8B4">+₹ 2,140</span><div style="color:#A89BC2;margin-top:2px">Followed plan, exited at target. Keep.</div></div></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:28px;height:28px;flex:none;border-radius:8px;background:#2B1F4A;color:#C4A6FF;display:flex;align-items:center;justify-content:center;font-weight:700">B</span><div><b>ICICIBANK</b> <span class="mono" style="color:#6FE8B4">+₹ 610</span><div style="color:#A89BC2;margin-top:2px">Early exit left 1.1R on the table — trail stop instead.</div></div></div>
+            <div style="display:flex;gap:12px;align-items:flex-start"><span style="width:28px;height:28px;flex:none;border-radius:8px;background:#4A1427;color:#FF9FB4;display:flex;align-items:center;justify-content:center;font-weight:700">D</span><div><b>WIPRO</b> <span class="mono" style="color:#FF8FA8">−₹ 1,880</span><div style="color:#A89BC2;margin-top:2px">Breakout on VIX 18.6 morning — fed into the v8 proposal.</div></div></div>
+          </div>
+        </div>
+        <div class="card" style="flex:2 1 260px;border-color:#5A1E35;background:#160D1A">
+          <div class="lbl" style="color:#FF8FA8">Promotion gate · paper → live</div>
+          <h2 class="h" style="font-size:16px;margin-top:6px">ORB Breakout v7</h2>
+          <ul style="list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px">
+            <li style="display:flex;gap:8px"><span style="color:#6FE8B4">✓</span>30+ paper trades <span class="mono" style="margin-left:auto;color:#A89BC2">41</span></li>
+            <li style="display:flex;gap:8px"><span style="color:#6FE8B4">✓</span>Profit factor ≥ 1.5 <span class="mono" style="margin-left:auto;color:#A89BC2">1.91</span></li>
+            <li style="display:flex;gap:8px"><span style="color:#6FE8B4">✓</span>Max drawdown ≤ 8% <span class="mono" style="margin-left:auto;color:#A89BC2">6.7%</span></li>
+            <li style="display:flex;gap:8px"><span style="color:#FF8FA8">○</span>20 paper days <span class="mono" style="margin-left:auto;color:#A89BC2">9 / 20</span></li>
+          </ul>
+          <button class="btn" disabled style="margin-top:14px;width:100%;opacity:.55;cursor:not-allowed">Promote to live · 11 days left</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div style="font-size:11px;color:#8E82A8">Sample data. Paper fills simulate slippage and brokerage so results match live trading more closely.</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     server: {
       // Dev: browser calls /api on the Vite server, which forwards to the backend (no CORS needed).
       proxy: {
-        '/api': env.API_PROXY_TARGET || 'http://localhost:8000',
+        '/api': { target: env.API_PROXY_TARGET || 'http://localhost:8000', ws: true },
       },
     },
   }
