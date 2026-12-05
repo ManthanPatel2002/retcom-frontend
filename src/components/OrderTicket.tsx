@@ -1,7 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { TicketCtx, type TicketOpen } from '../ctx/ticket'
 import { dec, fmt, mulInt } from '../lib/decimal'
+import { ui } from '../lib/endpoints'
+import { usePaperFunds } from '../lib/hooks'
+import { tradeRisk } from '../lib/risk'
 import { api, type OrderInput } from '../lib/http'
 import { useQuotes } from '../ctx/live'
 import type { Instrument } from '../lib/schemas'
@@ -44,6 +47,9 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, from, onClose }: Ti
   const qty = lots * inst.lot_size
   const ref = type === 'LIMIT' || type === 'SL' ? dec(price || '0') : dec(q?.p ?? '0')
   const value = mulInt(ref, qty)
+  const funds = usePaperFunds(account?.id ?? null)
+  const prefs = useQuery({ queryKey: ['settings'], queryFn: ui.settings, staleTime: 60_000 })
+  const risk = tradeRisk(ref, stop, qty, inst.multiplier, funds.data?.equity, prefs.data?.risk.risk_per_trade_pct)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -156,6 +162,15 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, from, onClose }: Ti
             <span>Qty {qty}</span>
             <span>Approx. value ₹{fmt(value)}</span>
           </div>
+          <div className={`row spread small-text ${risk?.over ? 'neg' : 'muted'}`} role="status">
+            <span>Risk on trade</span>
+            <span>
+              {risk
+                ? `₹${fmt(risk.risk)}${risk.pctOfEquity !== null ? ` · ${fmt(risk.pctOfEquity, 2, false)}% of equity` : ''}${risk.limit !== null ? ` · limit ₹${fmt(risk.limit, 0)}` : ''}`
+                : 'set a stop-loss to see it'}
+            </span>
+          </div>
+          {risk?.over && <div className="small-text warn">Risk is above your per-trade limit (Settings). Reduce quantity or tighten the stop.</div>}
           {err && <div className="error">{err}</div>}
           <div className="row">
             <button type="button" className="ghost grow" onClick={onClose}>Cancel</button>

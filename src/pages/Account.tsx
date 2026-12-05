@@ -1,0 +1,229 @@
+// Alerts (price rules + paper-engine risk alerts) and Settings & Broker (connection status only —
+// never secret values; secrets live in .env and are not reachable from the browser).
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type FormEvent, useState } from 'react'
+import { AsOf, EmptyState, ErrorState, Loading, QueryView } from '../components/states'
+import { SectionHead } from '../components/widgets'
+import { errText, useToast } from '../ctx/toast'
+import { dec, fmt } from '../lib/decimal'
+import { ui } from '../lib/endpoints'
+import { api } from '../lib/http'
+import type { Instrument, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
+import { ago, istShort } from '../lib/time'
+
+// ---------------------------------------------------------------- Alerts
+function NewRule() {
+  const toast = useToast()
+  const qc = useQueryClient()
+  const [term, setTerm] = useState('')
+  const [inst, setInst] = useState<Instrument | null>(null)
+  const [op, setOp] = useState<'above' | 'below'>('above')
+  const [price, setPrice] = useState('')
+  const [note, setNote] = useState('')
+  const valid = !inst && /^[A-Za-z0-9 &.-]{2,40}$/.test(term.trim())
+  const res = useQuery({ queryKey: ['search', term.trim()], queryFn: () => api.search(term.trim()), enabled: valid, staleTime: 60_000 })
+  const add = useMutation({
+    mutationFn: () => {
+      if (!inst) throw new Error('Pick an instrument.')
+      return ui.addAlert({ token: inst.token, op, price, note: note.trim() })
+    },
+    onSuccess: () => {
+      toast('Alert saved')
+      setInst(null)
+      setTerm('')
+      setPrice('')
+      setNote('')
+      void qc.invalidateQueries({ queryKey: ['alerts'] })
+    },
+    onError: (e) => toast(errText(e), 'bad'),
+  })
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    add.mutate()
+  }
+  return (
+    <form className="card" onSubmit={submit}>
+      <SectionHead title="New price alert" />
+      {inst ? (
+        <div className="row"><strong className="mono grow">{inst.symbol} <span className="faint">{inst.exchange}</span></strong><button type="button" className="small ghost" onClick={() => setInst(null)}>Change</button></div>
+      ) : (
+        <>
+          <input aria-label="Instrument" placeholder="Search instrument…" value={term} onChange={(e) => setTerm(e.target.value)} maxLength={40} />
+          {valid && (
+            <div className="list" style={{ marginTop: 6 }}>
+              {(res.data ?? []).slice(0, 6).map((i) => (
+                <button type="button" key={i.token} className="li ghost" onClick={() => setInst(i)} style={{ textAlign: 'left' }}>
+                  <span className="mono">{i.symbol}</span> <span className="faint">{i.exchange}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      <div className="row" style={{ marginTop: 10, gap: 8, flexWrap: 'wrap' }}>
+        <select aria-label="Condition" value={op} onChange={(e) => setOp(e.target.value as 'above' | 'below')}>
+          <option value="above">Price at or above</option><option value="below">Price at or below</option>
+        </select>
+        <input aria-label="Price" placeholder="Price ₹" value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" pattern="\d+(\.\d{1,2})?" required style={{ width: 120 }} />
+        <input aria-label="Note" placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} maxLength={120} className="grow" />
+        <button className="primary" disabled={!inst || add.isPending}>Save</button>
+      </div>
+    </form>
+  )
+}
+
+function engineText(kind: string, data: Record<string, string>): string {
+  if (data.type === 'daily_loss_limit') return `Daily loss limit hit (equity ₹${data.equity ?? '?'}): new orders blocked today.`
+  if (data.type === 'rms_squareoff') return `Risk square-off: positions closed (loss ₹${data.loss ?? '?'}).`
+  return `${kind}: ${Object.entries(data).map(([k, x]) => `${k}=${x}`).join(', ')}`
+}
+
+export function AlertsPage() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const q = useQuery({ queryKey: ['alerts'], queryFn: ui.alerts, refetchInterval: 15_000 })
+  async function remove(id: number) {
+    try {
+      await ui.deleteAlert(id)
+      void qc.invalidateQueries({ queryKey: ['alerts'] })
+    } catch (e) {
+      toast(errText(e), 'bad')
+    }
+  }
+  return (
+    <div className="page">
+      <section className="g-main">
+        <div className="col" style={{ gap: 16 }}>
+          <div className="card">
+            <SectionHead title="Price alerts" asOf={q.data?.checked_at} />
+            <QueryView q={q} isEmpty={(d) => d.rules.length === 0} empty={<EmptyState title="No price alerts">Add one on the right. Alerts are checked against live quotes every 15 seconds while this page is open.</EmptyState>}>
+              {(d) => (
+                <table>
+                  <thead><tr><th>Instrument</th><th>Condition</th><th>Status</th><th /></tr></thead>
+                  <tbody>
+                    {d.rules.map((r) => (
+                      <tr key={r.id}>
+                        <td className="mono">{r.symbol}{r.note && <div className="small-text faint">{r.note}</div>}</td>
+                        <td className="mono">{r.op === 'above' ? '≥' : '≤'} {fmt(dec(r.price))}</td>
+                        <td>{r.active ? <span className="badge buy">watching</span> : <span className="badge ok" title={r.triggered_at ?? ''}>hit {r.triggered_price ? `₹${r.triggered_price}` : ''} · {r.triggered_at ? istShort(r.triggered_at) : ''}</span>}</td>
+                        <td><button className="small ghost" onClick={() => void remove(r.id)} aria-label={`Delete alert ${r.symbol}`}>Delete</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </QueryView>
+          </div>
+          <div className="card">
+            <SectionHead title="Paper risk alerts" />
+            <QueryView q={q} isEmpty={(d) => d.engine.length === 0} empty={<EmptyState title="No risk alerts" />}>
+              {(d) => (
+                <div className="list">
+                  {d.engine.map((a) => (
+                    <div key={a.id} className="li"><span className="badge bad">{a.kind}</span><span className="grow">{engineText(a.kind, a.data)}</span><span className="faint small-text">{ago(a.ts)}</span></div>
+                  ))}
+                </div>
+              )}
+            </QueryView>
+          </div>
+        </div>
+        <NewRule />
+      </section>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- Settings & Broker
+function Dot({ ok, warn }: { ok: boolean; warn?: boolean }) {
+  return <span className={`dot ${ok ? 'live' : warn ? 'stale' : 'down'}`} />
+}
+
+function Status() {
+  const sys = useQuery({ queryKey: ['system'], queryFn: ui.system, refetchInterval: 15_000 })
+  const h = useQuery({ queryKey: ['brokerHoldings'], queryFn: ui.brokerHoldings, refetchInterval: 60_000 })
+  if (sys.isPending) return <div className="card"><Loading rows={5} /></div>
+  if (sys.error) return <div className="card"><ErrorState error={sys.error} /></div>
+  const s = sys.data
+  const rows: { k: string; ok: boolean; warn?: boolean; v: string }[] = [
+    { k: 'Angel One SmartAPI session', ok: s.broker.session_ok, v: s.broker.session_ok ? 'connected (read-only market data)' : 'not connected — set ANGEL_* in stock-market/.env and start md-service' },
+    { k: 'Market-data feed', ok: s.feed.state === 'live' || s.feed.state === 'replay', warn: s.feed.state === 'idle' || s.feed.state === 'stale', v: `${s.feed.state} · ${s.feed.subscribed} subscribed · last tick ${s.feed.last_tick ? ago(s.feed.last_tick) : 'never'}` },
+    { k: 'Broker holdings sync', ok: h.data?.status === 'ok', warn: true, v: h.data?.status === 'ok' ? `${h.data.count} holdings · ${ago(h.data.as_of)}` : 'not running (md-service --holdings)' },
+    { k: 'Advisor runs', ok: !!s.advisor.last_run, warn: s.advisor.available, v: s.advisor.last_run ? `${s.advisor.last_run.type} ${s.advisor.last_run.status} · ${ago(s.advisor.last_run.started_at)}` : s.advisor.available ? 'no runs yet' : 'advisor schema not migrated' },
+    { k: 'News sync', ok: !!s.news.last_fetch, warn: s.news.available, v: s.news.last_fetch ? `last fetch ${ago(s.news.last_fetch)}` : 'no fetch yet' },
+    { k: 'Ask Nakshatra (Claude API)', ok: s.ask.configured, v: s.ask.configured ? `configured · ${s.ask.model}` : 'not configured — set ANTHROPIC_API_KEY in backend/.env' },
+    { k: 'Trading mode', ok: true, v: 'Paper only. Live orders are not available (coming later).' },
+  ]
+  return (
+    <div className="card">
+      <SectionHead title="Connections" right={<AsOf ts={s.feed.updated} />} />
+      <div className="list">
+        {rows.map((r) => (
+          <div key={r.k} className="li"><Dot ok={r.ok} warn={r.warn} /><span className="grow">{r.k}</span><span className="small-text muted" style={{ textAlign: 'right' }}>{r.v}</span></div>
+        ))}
+      </div>
+      <p className="small-text faint">Credentials are read from <code>.env</code> files on the server only. This page never shows or accepts keys, passwords or TOTP secrets.</p>
+    </div>
+  )
+}
+
+function PrefsForm({ s }: { s: UserSettings }) {
+  const toast = useToast()
+  const qc = useQueryClient()
+  const [risk, setRisk] = useState<RiskPrefs>(s.risk)
+  const [note, setNote] = useState<NotifyPrefs>(s.notifications)
+  const save = useMutation({
+    mutationFn: () => ui.saveSettings({ risk, notifications: note }),
+    onSuccess: (d) => {
+      qc.setQueryData(['settings'], d)
+      toast('Settings saved')
+    },
+    onError: (e) => toast(errText(e), 'bad'),
+  })
+  const num = (k: 'risk_per_trade_pct' | 'daily_loss_cap_pct', label: string, min: string, max: string, hint: string) => (
+    <label className="col" style={{ gap: 4 }}>
+      <span className="lbl">{label}</span>
+      <input value={risk[k]} onChange={(e) => setRisk({ ...risk, [k]: e.target.value })} inputMode="decimal" pattern="\d+(\.\d{1,2})?" aria-label={label} />
+      <span className="small-text faint">{min}–{max}% · {hint}</span>
+    </label>
+  )
+  return (
+    <form className="card" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>
+      <SectionHead title="Risk & notifications" right={<AsOf ts={s.updated_at} prefix="saved" />} />
+      <div className="g-2">
+        {num('risk_per_trade_pct', 'Risk per trade %', '0.1', '2', 'knowledge: 0.5–1% (beginners 0.25–0.5%)')}
+        {num('daily_loss_cap_pct', 'Daily loss cap %', '0.5', '5', 'knowledge: stop for the day at −2 to −3%')}
+        <label className="col" style={{ gap: 4 }}>
+          <span className="lbl">Max open positions</span>
+          <input type="number" min={1} max={20} value={risk.max_open_positions} onChange={(e) => setRisk({ ...risk, max_open_positions: Number(e.target.value) })} aria-label="Max open positions" />
+        </label>
+        <label className="col" style={{ gap: 4 }}>
+          <span className="lbl">Risk profile</span>
+          <select value={risk.profile} onChange={(e) => setRisk({ ...risk, profile: e.target.value as RiskPrefs['profile'] })} aria-label="Risk profile">
+            <option value="conservative">Conservative</option><option value="moderate">Moderate</option><option value="aggressive">Aggressive</option>
+          </select>
+        </label>
+      </div>
+      <div className="col" style={{ gap: 6, marginTop: 14 }}>
+        {([['toast_new_recs', 'Pop-up for new advisor picks'], ['toast_price_alerts', 'Pop-up when a price alert hits'], ['toast_risk_alerts', 'Pop-up for paper risk alerts']] as const).map(([k, l]) => (
+          <label key={k} className="row" style={{ gap: 8 }}>
+            <input type="checkbox" checked={note[k]} onChange={(e) => setNote({ ...note, [k]: e.target.checked })} />{l}
+          </label>
+        ))}
+      </div>
+      <p className="small-text faint">These preferences size the order ticket's risk hint. The paper engine's hard daily kill switch is set per account on Paper Desk → Funds.</p>
+      <button className="primary" disabled={save.isPending}>Save settings</button>
+    </form>
+  )
+}
+
+export function SettingsPage() {
+  const q = useQuery({ queryKey: ['settings'], queryFn: ui.settings })
+  return (
+    <div className="page">
+      <section className="g-2">
+        <Status />
+        <QueryView q={q}>{(s) => <PrefsForm key={s.updated_at ?? 'default'} s={s} />}</QueryView>
+      </section>
+    </div>
+  )
+}

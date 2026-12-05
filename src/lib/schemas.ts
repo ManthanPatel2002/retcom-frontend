@@ -543,20 +543,31 @@ export const CalendarList = z.object({
 })
 export type CalendarList = z.infer<typeof CalendarList>
 
+export const BrokerHolding = z.object({
+  symbol: z.string(),
+  exchange: z.string(),
+  qty: z.number(),
+  avg_price: num,
+  ltp: num,
+  pnl: num,
+  day_change: numOrNull,
+})
+export type BrokerHolding = z.infer<typeof BrokerHolding>
 export const BrokerHoldings = z.union([
   z.object({ status: z.literal('not_available'), reason: z.string() }),
-  z
-    .object({
-      status: z.literal('ok'),
-      total_value: num,
-      day_change: numOrNull.optional(),
-      day_change_pct: numOrNull.optional(),
-      invested: numOrNull.optional(),
-      updated: z.string().optional(),
-      holdings: z
-        .array(z.object({ symbol: z.string(), qty: z.number(), avg_price: num, ltp: num, value: num, pnl: num }))
-        .optional(),
-    }),
+  z.object({
+    status: z.literal('ok'),
+    as_of: z.string(),
+    currency: z.literal('INR'),
+    count: z.number(),
+    skipped: z.number(),
+    invested: num,
+    value: num,
+    pnl: num,
+    pnl_pct: numOrNull,
+    day_change: num,
+    items: z.array(BrokerHolding),
+  }),
 ])
 export type BrokerHoldings = z.infer<typeof BrokerHoldings>
 
@@ -665,3 +676,80 @@ export const BacktestResult = z.object({
 export type BacktestResult = z.infer<typeof BacktestResult>
 export const BacktestState = z.object({ last: BacktestResult.nullable(), retry_after_s: z.number() })
 export const JobStart = z.object({ started: z.boolean(), at: z.string().optional() }).passthrough()
+
+// ---------------------------------------------------------------- paper journal
+export const JournalRow = z.object({
+  token: z.string(),
+  symbol: z.string(),
+  product: z.string(),
+  side: z.string(),
+  qty: z.number(),
+  opened_at: z.string().nullable(),
+  closed_at: z.string().nullable(),
+  source: z.string(),
+  rec_id: z.string().nullable(),
+  currency: z.literal('INR'),
+  avg_entry: num,
+  avg_exit: num,
+  net_pnl: num,
+  charges: num,
+  r_multiple: numOrNull,
+  grade: z.enum(['A', 'B', 'C', 'D', '-']),
+  note: z.string(),
+})
+export type JournalRow = z.infer<typeof JournalRow>
+export const Journal = z.object({
+  days: z.number(),
+  summary: z.object({
+    trades: z.number(),
+    graded: z.number(),
+    by_grade: z.record(z.string(), z.number()),
+    discipline_pct: numOrNull,
+    net_pnl: num,
+  }),
+  items: z.array(JournalRow),
+})
+export type Journal = z.infer<typeof Journal>
+
+// ---------------------------------------------------------------- phase 7: screener, settings, alerts
+export const Screener = z.object({ universe: z.string(), universe_size: z.number(), rows: z.array(IndexRow) })
+export type Screener = z.infer<typeof Screener>
+
+export const RiskPrefs = z.object({
+  risk_per_trade_pct: num,
+  daily_loss_cap_pct: num,
+  max_open_positions: z.number().int(),
+  profile: z.enum(['conservative', 'moderate', 'aggressive']),
+})
+export type RiskPrefs = z.infer<typeof RiskPrefs>
+export const NotifyPrefs = z.object({
+  toast_new_recs: z.boolean(),
+  toast_price_alerts: z.boolean(),
+  toast_risk_alerts: z.boolean(),
+})
+export type NotifyPrefs = z.infer<typeof NotifyPrefs>
+export const UserSettings = z.object({ risk: RiskPrefs, notifications: NotifyPrefs, updated_at: z.string().nullable() })
+export type UserSettings = z.infer<typeof UserSettings>
+
+export const AlertRule = z.object({
+  id: z.number(),
+  token: z.string(),
+  symbol: z.string(),
+  op: z.enum(['above', 'below']),
+  price: num,
+  note: z.string(),
+  active: z.boolean(),
+  created_at: z.string(),
+  triggered_at: z.string().nullable(),
+  triggered_price: numOrNull,
+  currency: z.literal('INR'),
+})
+export type AlertRule = z.infer<typeof AlertRule>
+export const Alerts = z.object({
+  rules: z.array(AlertRule),
+  engine: z.array(
+    z.object({ id: z.number(), account_id: z.string(), ts: z.string(), kind: z.string(), data: z.record(z.string(), z.string()) }),
+  ),
+  checked_at: z.string(),
+})
+export type Alerts = z.infer<typeof Alerts>

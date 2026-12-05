@@ -8,7 +8,7 @@ import { PriceChart } from '../components/PriceChart'
 import { INDICATOR_LABEL, type IndicatorKey } from '../lib/chart'
 import { heatStyle, marketLine } from '../lib/format'
 import { AsOf, EmptyState, ErrorState, Loading, QueryView } from '../components/states'
-import { ConfidenceBar, Change, IndexCell, Meter, SectionHead, SideBadge, StatCard } from '../components/widgets'
+import { ConfidenceBar, IndexCell, Meter, SectionHead, SideBadge, StatCard } from '../components/widgets'
 import { useSession } from '../ctx/session'
 import { useAdvisorVersion } from '../lib/advisor-hooks'
 import { dec, fmt, inr, pct, sign, sub } from '../lib/decimal'
@@ -66,9 +66,9 @@ function LivePortfolioCard() {
   return (
     <StatCard
       label="Live portfolio · Angel One (read-only)"
-      value={inr(d.total_value)}
-      sub={d.day_change ? <Change abs={d.day_change} pct={d.day_change_pct ?? null} prefix="₹" /> : 'day change n/a'}
-      foot={<AsOf ts={d.updated} />}
+      value={inr(d.value)}
+      sub={<>P&amp;L <span className={sign(dec(d.pnl))}>{inr(d.pnl)}{d.pnl_pct ? ` (${d.pnl_pct}%)` : ''}</span> · today <span className={sign(dec(d.day_change))}>{inr(d.day_change)}</span>{d.skipped > 0 && <span className="warn"> · {d.skipped} row(s) unreadable</span>}</>}
+      foot={<><AsOf ts={d.as_of} /> · <Link to="/portfolio">Holdings →</Link></>}
     />
   )
 }

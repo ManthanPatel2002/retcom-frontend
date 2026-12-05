@@ -1,4 +1,5 @@
 // App shell: sidebar (nav + agent status), top bar (IST date, greeting, search, Paper/Live, alerts, sync).
+import { Notifier } from './Notifier'
 import { type ReactNode, useState } from 'react'
 import { NavLink } from 'react-router'
 import { useLiveEvents, useLiveStatus } from '../ctx/live'
@@ -188,6 +189,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       <main className="content">
         <TopBar />
+        <Notifier />
         {children}
       </main>
     </div>

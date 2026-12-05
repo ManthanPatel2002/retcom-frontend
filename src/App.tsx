@@ -15,6 +15,15 @@ import { StrategyProvider } from './pages/strategy-store'
 const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.Advisor })))
 const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
 const StrategyLab = lazy(() => import('./pages/StrategyLab').then((m) => ({ default: m.StrategyLab })))
+const PaperDesk = lazy(() => import('./pages/PaperDesk').then((m) => ({ default: m.PaperDesk })))
+const Explore = lazy(() => import('./pages/Market').then((m) => ({ default: m.Explore })))
+const Screener = lazy(() => import('./pages/Market').then((m) => ({ default: m.Screener })))
+const WatchlistPage = lazy(() => import('./pages/Market').then((m) => ({ default: m.WatchlistPage })))
+const Portfolio = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Portfolio })))
+const Analytics = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Analytics })))
+const News = lazy(() => import('./pages/Reports').then((m) => ({ default: m.News })))
+const AlertsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.AlertsPage })))
+const SettingsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.SettingsPage })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
 
 const queryClient = new QueryClient({
@@ -37,6 +46,15 @@ function Routed() {
               <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
               <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
               <Route path="/lab" element={<Lazy><StrategyLab /></Lazy>} />
+              <Route path="/paper" element={<Lazy><PaperDesk /></Lazy>} />
+              <Route path="/explore" element={<Lazy><Explore /></Lazy>} />
+              <Route path="/screener" element={<Lazy><Screener /></Lazy>} />
+              <Route path="/watchlist" element={<Lazy><WatchlistPage /></Lazy>} />
+              <Route path="/portfolio" element={<Lazy><Portfolio /></Lazy>} />
+              <Route path="/analytics" element={<Lazy><Analytics /></Lazy>} />
+              <Route path="/news" element={<Lazy><News /></Lazy>} />
+              <Route path="/alerts" element={<Lazy><AlertsPage /></Lazy>} />
+              <Route path="/settings" element={<Lazy><SettingsPage /></Lazy>} />
               <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
