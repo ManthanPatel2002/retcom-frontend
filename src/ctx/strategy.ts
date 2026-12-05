@@ -14,7 +14,7 @@ export interface Leg {
 
 export interface StrategyStore {
   legs: Leg[]
-  add: (c: ChainCell, kind: 'CE' | 'PE', strike: string, price: string) => void
+  add: (c: ChainCell, kind: 'CE' | 'PE', strike: string, price: string, side?: 'BUY' | 'SELL') => void
   update: (i: number, patch: Partial<Leg>) => void
   remove: (i: number) => void
   clear: () => void

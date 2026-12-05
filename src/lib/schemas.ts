@@ -168,6 +168,27 @@ export const Chain = z.object({
   expiries: z.array(z.string()),
   spot: numOrNull,
   rows: z.array(z.object({ strike: num, CE: ChainCell.optional(), PE: ChainCell.optional() })),
+  summary: z
+    .object({
+      strikes_used: z.number(),
+      total_ce_oi: z.number(),
+      total_pe_oi: z.number(),
+      pcr_oi: numOrNull,
+      pcr_volume: numOrNull,
+      max_pain: numOrNull,
+      max_pain_distance_pct: numOrNull,
+      max_pain_near: z.boolean(),
+      atm_strike: numOrNull,
+      atm_iv: z.number().nullable(),
+      call_wall: numOrNull,
+      put_wall: numOrNull,
+      iv: z.union([
+        z.object({ status: z.literal('ok'), days: z.number(), rank: z.number(), percentile: z.number() }),
+        z.object({ status: z.literal('insufficient_history'), days: z.number(), needed: z.number() }),
+        z.object({ status: z.literal('no_atm_iv') }),
+      ]),
+    })
+    .optional(),
 })
 export type Chain = z.infer<typeof Chain>
 
@@ -178,6 +199,11 @@ export const Payoff = z.object({
   breakevens: z.array(num),
   risk_reward: numOrNull,
   points: z.array(z.tuple([num, num])),
+  net_greeks: z.object({ delta: z.number(), gamma: z.number(), theta: z.number(), vega: z.number() }).nullable().optional(),
+  pop_pct: z.number().nullable().optional(),
+  iv_used: z.number().nullable().optional(),
+  margin_est: numOrNull.optional(),
+  margin_note: z.string().optional(),
 })
 export type Payoff = z.infer<typeof Payoff>
 
@@ -574,3 +600,68 @@ export const ScanResult = z.object({
 export type ScanResult = z.infer<typeof ScanResult>
 export const ScanState = z.object({ last: ScanResult.nullable(), retry_after_s: z.number() })
 export const ScanStart = z.object({ started: z.boolean(), style: z.string().optional(), at: z.string().optional() })
+
+// ---------------------------------------------------------------- strategy lab
+const Json = z.record(z.string(), z.unknown())
+export const Registry = z.object({
+  items: z.array(
+    z.object({ strategy_id: z.string(), version: z.number(), status: z.string(), created_at: z.string(), params: Json, metrics: Json }),
+  ),
+})
+export type Registry = z.infer<typeof Registry>
+export const Changes = z.object({
+  items: z.array(
+    z.object({
+      id: z.number(),
+      created_at: z.string(),
+      kind: z.string(),
+      target: z.string(),
+      hypothesis: z.string(),
+      before: Json,
+      after: Json,
+      before_metrics: Json,
+      after_metrics: Json,
+      status: z.string(),
+      evidence: Json,
+      rollback_of: z.number().nullable(),
+    }),
+  ),
+})
+export type Changes = z.infer<typeof Changes>
+export const GateMetrics = z
+  .object({
+    n: z.number().optional(),
+    win_rate: numOrNull.optional(),
+    expectancy_r: numOrNull.optional(),
+    profit_factor: numOrNull.optional(),
+    net_pnl_inr: numOrNull.optional(),
+    max_drawdown_inr: numOrNull.optional(),
+  })
+  .passthrough()
+export type GateMetrics = z.infer<typeof GateMetrics>
+export const SetupGates = z
+  .object({
+    in_sample: GateMetrics,
+    out_of_sample: GateMetrics,
+    gate2_in_sample: z.boolean(),
+    gate3_out_of_sample: z.boolean(),
+    gates_not_run: z.array(z.string()),
+    passed_backtest_gates: z.boolean(),
+  })
+  .passthrough()
+export type SetupGates = z.infer<typeof SetupGates>
+export const BacktestResult = z.object({
+  status: z.enum(['done', 'failed']),
+  at: z.string(),
+  finished: z.string().optional(),
+  reason: z.string().optional(),
+  step: z.number().optional(),
+  universe: z.number().nullable().optional(),
+  total_trades: z.number().nullable().optional(),
+  setups: z.record(z.string(), SetupGates).optional(),
+  note: z.string().nullable().optional(),
+  dry_run: z.boolean().nullable().optional(),
+})
+export type BacktestResult = z.infer<typeof BacktestResult>
+export const BacktestState = z.object({ last: BacktestResult.nullable(), retry_after_s: z.number() })
+export const JobStart = z.object({ started: z.boolean(), at: z.string().optional() }).passthrough()

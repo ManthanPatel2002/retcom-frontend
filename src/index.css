@@ -285,3 +285,6 @@ svg text { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
 .ask-answer { white-space: pre-wrap; line-height: 1.55; font-size: 14px; }
 .ask-box textarea { min-height: 72px; resize: vertical; }
 .small-text.warn, .warn-text { color: var(--warn); }
+.chain button.ltp { background: none; border: 0; padding: 0; min-height: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline dotted var(--line-2); }
+.chain button.ltp:hover, .chain button.ltp:focus-visible { color: #fff; }
+.levels:has(> div:nth-child(4)) { grid-template-columns: repeat(3, 1fr); }

@@ -13,6 +13,8 @@ import { Login } from './pages/Login'
 import { StrategyProvider } from './pages/strategy-store'
 
 const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.Advisor })))
+const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
+const StrategyLab = lazy(() => import('./pages/StrategyLab').then((m) => ({ default: m.StrategyLab })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
 
 const queryClient = new QueryClient({
@@ -33,6 +35,8 @@ function Routed() {
             <Routes>
               <Route path="/" element={<CommandCenter />} />
               <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
+              <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
+              <Route path="/lab" element={<Lazy><StrategyLab /></Lazy>} />
               <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
