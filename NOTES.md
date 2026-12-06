@@ -7,5 +7,7 @@
   uses the shared mirrored LTP helper.
 - 2026-12-06: Web Push: public/sw.js (no caching; same-origin click paths), Settings → Push card, push prefs;
   Notifier refetches alerts on WS `alerts` events. 23 tests.
+- 2026-12-06: Strategy Lab: Clone / + New (swing params form), proposal backtest card with gate verdicts,
+  Accept → paper test / Reject / Run backtest (admin).
 ## Next
 - Mobile (Expo) later.

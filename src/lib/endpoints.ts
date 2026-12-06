@@ -50,6 +50,13 @@ export const ui = {
   changes: (limit = 30) => call(S.Changes, `/strategies/changes?limit=${limit}`),
   backtestState: () => call(S.BacktestState, '/strategies/backtest'),
   backtest: (step = 5) => call(S.JobStart, '/strategies/backtest', { method: 'POST', ...json({ step }) }),
+  swingParams: () => call(S.SwingParamsState, '/strategies/swing/params'),
+  propose: (body: { hypothesis: string; params: Record<string, string | number> }) =>
+    call(S.ProposalOut, '/strategies/proposals', { method: 'POST', ...json(body) }),
+  backtestChange: (id: number) => call(S.JobStart, `/strategies/changes/${id}/backtest`, { method: 'POST' }),
+  changeBacktestState: () => call(S.ChangeBacktestState, '/strategies/changes/backtest'),
+  decideChange: (id: number, decision: 'accept' | 'reject') =>
+    call(S.DecisionOut, `/strategies/changes/${id}/decision`, { method: 'POST', ...json({ decision }) }),
   journal: (account: string, days = 90) => call(S.Journal, `/accounts/${encodeURIComponent(account)}/journal?days=${days}`),
   askQuota: () => call(S.AskQuota, '/advisor/ask/quota'),
   scanState: () => call(S.ScanState, '/advisor/scan'),

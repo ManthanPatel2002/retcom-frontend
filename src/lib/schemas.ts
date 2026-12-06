@@ -677,6 +677,47 @@ export type BacktestResult = z.infer<typeof BacktestResult>
 export const BacktestState = z.object({ last: BacktestResult.nullable(), retry_after_s: z.number() })
 export const JobStart = z.object({ started: z.boolean(), at: z.string().optional() }).passthrough()
 
+// Strategy Lab: Clone / New proposals and decisions (admin only on the server)
+export const SwingParamKeys = ['rsi_lo', 'rsi_hi', 'vol_mult', 't1_r', 't2_r', 'hold', 'rs_min'] as const
+export const SwingParamsState = z.object({ active: z.record(z.string(), z.string()), can_edit: z.boolean() })
+export const ProposalOut = z.object({ change_id: z.number(), status: z.string(), backtest: JobStart })
+export const DecisionOut = z.object({ change_id: z.number(), status: z.string().nullable(), version: z.number().nullable() })
+export const GateVerdict = z
+  .object({ verdict: z.enum(['pass', 'fail', 'not_run']), reason: z.string().optional(), value: z.number().optional() })
+  .passthrough()
+export type GateVerdict = z.infer<typeof GateVerdict>
+const Brief = z.object({
+  out_of_sample: GateMetrics.nullable().optional(),
+  passed_backtest_gates: z.boolean(),
+  gates_not_run: z.array(z.string()).nullable().optional(),
+  robustness: z
+    .object({
+      trades: z.number().nullable().optional(),
+      win_rate: z.number().nullable().optional(),
+      win_rate_ci95: z.array(z.number()).nullable().optional(),
+      deflated_sharpe: GateVerdict.nullable().optional(),
+      pbo: GateVerdict.nullable().optional(),
+      monte_carlo: GateVerdict.nullable().optional(),
+      anti_fake: GateVerdict.nullable().optional(),
+      passed: z.boolean().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
+})
+export type ChangeBrief = z.infer<typeof Brief>
+export const ChangeBacktest = z.object({
+  status: z.enum(['done', 'failed']),
+  at: z.string(),
+  finished: z.string().optional(),
+  reason: z.string().optional(),
+  change_id: z.number().optional(),
+  result: z.string().nullable().optional(),
+  before: Brief.optional(),
+  after: Brief.optional(),
+})
+export type ChangeBacktest = z.infer<typeof ChangeBacktest>
+export const ChangeBacktestState = z.object({ last: ChangeBacktest.nullable(), retry_after_s: z.number() })
+
 // ---------------------------------------------------------------- paper journal
 export const JournalRow = z.object({
   token: z.string(),
