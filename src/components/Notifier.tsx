@@ -1,7 +1,8 @@
 // Global notifications (Settings → notifications): new advisor picks (WS `recs`), price alerts that
-// fired and paper-engine risk alerts (polled from /alerts, which also evaluates the price rules).
+// fired and paper-engine risk alerts (from /alerts: refetched when the server watcher publishes on
+// WS `alerts`, and polled every 30 s as a fallback).
 // Only items that appear after the app opened are shown, so a reload does not repeat old pop-ups.
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { useLiveEvents } from '../ctx/live'
 import { useToast } from '../ctx/toast'
@@ -12,10 +13,16 @@ export function Notifier() {
   const prefs = useQuery({ queryKey: ['settings'], queryFn: ui.settings, staleTime: 60_000 })
   const alerts = useQuery({ queryKey: ['alerts'], queryFn: ui.alerts, refetchInterval: 30_000 })
   const recs = useLiveEvents('recs')
+  const live = useLiveEvents('alerts') // server watcher: refetch at once instead of waiting for the poll
+  const qc = useQueryClient()
   const seenRules = useRef<Set<number> | null>(null)
   const seenEngine = useRef<Set<number> | null>(null)
   const seenRecTs = useRef<string | null>(null)
   const n = prefs.data?.notifications
+
+  useEffect(() => {
+    if (live.length) void qc.invalidateQueries({ queryKey: ['alerts'] })
+  }, [live, qc])
 
   useEffect(() => {
     const d = alerts.data

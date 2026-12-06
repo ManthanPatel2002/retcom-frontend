@@ -5,5 +5,7 @@
   Portfolio, Analytics, News, Alerts, Settings; global Notifier. 21 Vitest tests, oxlint clean.
 - 2026-12-06: Command Center lazy-loaded (entry chunk 636 → 439 kB; charts in their own chunk); OptionChain put cell
   uses the shared mirrored LTP helper.
+- 2026-12-06: Web Push: public/sw.js (no caching; same-origin click paths), Settings → Push card, push prefs;
+  Notifier refetches alerts on WS `alerts` events. 23 tests.
 ## Next
 - Mobile (Expo) later.

@@ -726,8 +726,13 @@ export const NotifyPrefs = z.object({
   toast_new_recs: z.boolean(),
   toast_price_alerts: z.boolean(),
   toast_risk_alerts: z.boolean(),
+  push_price_alerts: z.boolean(),
+  push_risk_alerts: z.boolean(),
+  push_new_recs: z.boolean(),
 })
 export type NotifyPrefs = z.infer<typeof NotifyPrefs>
+export const PushKey = z.object({ configured: z.boolean(), public_key: z.string().nullable(), devices: z.number().int() })
+export type PushKey = z.infer<typeof PushKey>
 export const UserSettings = z.object({ risk: RiskPrefs, notifications: NotifyPrefs, updated_at: z.string().nullable() })
 export type UserSettings = z.infer<typeof UserSettings>
 

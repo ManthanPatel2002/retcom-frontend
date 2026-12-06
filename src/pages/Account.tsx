@@ -1,13 +1,14 @@
 // Alerts (price rules + paper-engine risk alerts) and Settings & Broker (connection status only —
 // never secret values; secrets live in .env and are not reachable from the browser).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { AsOf, EmptyState, ErrorState, Loading, QueryView } from '../components/states'
 import { SectionHead } from '../components/widgets'
 import { errText, useToast } from '../ctx/toast'
 import { dec, fmt } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
+import { disablePush, enablePush, type PushState, pushState } from '../lib/push'
 import type { Instrument, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
 import { ago, istShort } from '../lib/time'
 
@@ -204,7 +205,14 @@ function PrefsForm({ s }: { s: UserSettings }) {
         </label>
       </div>
       <div className="col" style={{ gap: 6, marginTop: 14 }}>
-        {([['toast_new_recs', 'Pop-up for new advisor picks'], ['toast_price_alerts', 'Pop-up when a price alert hits'], ['toast_risk_alerts', 'Pop-up for paper risk alerts']] as const).map(([k, l]) => (
+        {([
+          ['toast_new_recs', 'Pop-up for new advisor picks'],
+          ['toast_price_alerts', 'Pop-up when a price alert hits'],
+          ['toast_risk_alerts', 'Pop-up for paper risk alerts'],
+          ['push_new_recs', 'Push notification for new advisor picks'],
+          ['push_price_alerts', 'Push notification when a price alert hits'],
+          ['push_risk_alerts', 'Push notification for paper risk alerts'],
+        ] as const).map(([k, l]) => (
           <label key={k} className="row" style={{ gap: 8 }}>
             <input type="checkbox" checked={note[k]} onChange={(e) => setNote({ ...note, [k]: e.target.checked })} />{l}
           </label>
@@ -216,6 +224,66 @@ function PrefsForm({ s }: { s: UserSettings }) {
   )
 }
 
+function PushCard() {
+  const toast = useToast()
+  const qc = useQueryClient()
+  const key = useQuery({ queryKey: ['push-key'], queryFn: ui.pushKey })
+  const [state, setState] = useState<PushState | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    void pushState().then(setState, () => setState('unsupported'))
+  }, [])
+  const run = async (fn: () => Promise<PushState>, ok: string) => {
+    setBusy(true)
+    try {
+      const st = await fn()
+      setState(st)
+      if (st === 'denied') toast('Notifications are blocked for this site in the browser settings.', 'bad')
+      else toast(ok)
+      void qc.invalidateQueries({ queryKey: ['push-key'] })
+    } catch (e) {
+      toast(errText(e), 'bad')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const test = useMutation({
+    mutationFn: ui.pushTest,
+    onSuccess: (d) => toast(d.sent ? `Test sent to ${d.sent} device(s)` : 'No device received it. Enable push on this device first.', d.sent ? 'ok' : 'bad'),
+    onError: (e) => toast(errText(e), 'bad'),
+  })
+  const k = key.data
+  const label: Record<PushState, string> = {
+    unsupported: 'This browser does not support push notifications.',
+    denied: 'Blocked in this browser. Allow notifications for this site, then reload.',
+    off: 'Off on this device.',
+    on: 'On for this device.',
+  }
+  return (
+    <div className="card">
+      <SectionHead title="Push notifications" />
+      <p className="small-text muted">Get price alerts, paper risk alerts and new advisor picks even when this tab is closed. Paper trading only. Notifications never include balances or account details.</p>
+      {key.isLoading || state === null ? (
+        <Loading />
+      ) : !k?.configured ? (
+        <EmptyState title="Not configured on the server">Run <code>python -m retcom.devenv</code> in backend/ (it creates the VAPID keys), then restart the API.</EmptyState>
+      ) : (
+        <div className="col" style={{ gap: 8 }}>
+          <span>{label[state]} <span className="faint small-text">· {k.devices} device(s) registered</span></span>
+          <div className="row" style={{ gap: 8 }}>
+            {state === 'on' ? (
+              <button className="ghost" disabled={busy} onClick={() => void run(disablePush, 'Push turned off on this device')}>Turn off on this device</button>
+            ) : (
+              <button className="primary" disabled={busy || state === 'unsupported' || state === 'denied' || !k.public_key} onClick={() => k.public_key && void run(() => enablePush(k.public_key ?? ''), 'Push turned on for this device')}>Enable on this device</button>
+            )}
+            <button className="ghost" disabled={test.isPending || k.devices === 0} onClick={() => test.mutate()}>Send test</button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function SettingsPage() {
   const q = useQuery({ queryKey: ['settings'], queryFn: ui.settings })
   return (
@@ -223,6 +291,9 @@ export function SettingsPage() {
       <section className="g-2">
         <Status />
         <QueryView q={q}>{(s) => <PrefsForm key={s.updated_at ?? 'default'} s={s} />}</QueryView>
+      </section>
+      <section className="g-2">
+        <PushCard />
       </section>
     </div>
   )

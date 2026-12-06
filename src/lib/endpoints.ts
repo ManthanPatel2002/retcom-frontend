@@ -14,6 +14,12 @@ export const ui = {
   saveSettings: (body: { risk: S.RiskPrefs; notifications: S.NotifyPrefs }) =>
     call(S.UserSettings, '/settings', { method: 'PUT', ...json(body) }),
   alerts: () => call(S.Alerts, '/alerts'),
+  pushKey: () => call(S.PushKey, '/push/key'),
+  pushSubscribe: (body: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
+    call(z.undefined(), '/push/subscriptions', { method: 'POST', ...json(body) }),
+  pushUnsubscribe: (endpoint: string) =>
+    call(z.undefined(), '/push/unsubscribe', { method: 'POST', ...json({ endpoint }) }),
+  pushTest: () => call(z.object({ sent: z.number().int() }), '/push/test', { method: 'POST' }),
   addAlert: (body: { token: string; op: 'above' | 'below'; price: string; note: string }) =>
     call(S.AlertRule, '/alerts/rules', { method: 'POST', ...json(body) }),
   deleteAlert: (id: number) => call(z.undefined(), `/alerts/rules/${id}`, { method: 'DELETE' }),
