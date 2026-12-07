@@ -761,6 +761,7 @@ export const RiskPrefs = z.object({
   daily_loss_cap_pct: num,
   max_open_positions: z.number().int(),
   profile: z.enum(['conservative', 'moderate', 'aggressive']),
+  auto_paper: z.boolean(),
 })
 export type RiskPrefs = z.infer<typeof RiskPrefs>
 export const NotifyPrefs = z.object({
@@ -774,6 +775,26 @@ export const NotifyPrefs = z.object({
 export type NotifyPrefs = z.infer<typeof NotifyPrefs>
 export const PushKey = z.object({ configured: z.boolean(), public_key: z.string().nullable(), devices: z.number().int() })
 export type PushKey = z.infer<typeof PushKey>
+export const AutoTradeRow = z.object({
+  rec_id: z.string(),
+  symbol: z.string(),
+  side: z.string(),
+  qty: z.number().int(),
+  status: z.enum(['placed', 'skipped', 'failed', 'done', 'expired']),
+  reason: z.string(),
+  order_id: z.string().nullable(),
+  attempts: z.number().int(),
+  created_at: z.string(),
+  updated_at: z.string(),
+})
+export type AutoTradeRow = z.infer<typeof AutoTradeRow>
+export const AutoPaper = z.object({
+  enabled: z.boolean(),
+  account: z.object({ id: z.string(), name: z.string(), capital: z.string() }).nullable(),
+  counts: z.record(z.string(), z.number().int()),
+  recent: z.array(AutoTradeRow),
+})
+export type AutoPaper = z.infer<typeof AutoPaper>
 export const UserSettings = z.object({ risk: RiskPrefs, notifications: NotifyPrefs, updated_at: z.string().nullable() })
 export type UserSettings = z.infer<typeof UserSettings>
 

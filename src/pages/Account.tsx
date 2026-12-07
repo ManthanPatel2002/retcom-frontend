@@ -9,7 +9,7 @@ import { dec, fmt } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
 import { disablePush, enablePush, type PushState, pushState } from '../lib/push'
-import type { Instrument, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
+import type { AutoTradeRow, Instrument, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
 import { ago, istShort } from '../lib/time'
 
 // ---------------------------------------------------------------- Alerts
@@ -204,6 +204,10 @@ function PrefsForm({ s }: { s: UserSettings }) {
           </select>
         </label>
       </div>
+      <label className="row" style={{ gap: 8, marginTop: 14 }}>
+        <input type="checkbox" checked={risk.auto_paper} onChange={(e) => setRisk({ ...risk, auto_paper: e.target.checked })} />
+        <span><b>Auto paper trading</b> <span className="faint small-text">— place every new advisor pick in the “Nakshatra Auto” paper account (₹5,00,000 virtual). Paper only.</span></span>
+      </label>
       <div className="col" style={{ gap: 6, marginTop: 14 }}>
         {([
           ['toast_new_recs', 'Pop-up for new advisor picks'],
@@ -221,6 +225,46 @@ function PrefsForm({ s }: { s: UserSettings }) {
       <p className="small-text faint">These preferences size the order ticket's risk hint. The paper engine's hard daily kill switch is set per account on Paper Desk → Funds.</p>
       <button className="primary" disabled={save.isPending}>Save settings</button>
     </form>
+  )
+}
+
+const AUTO_LABEL: Record<AutoTradeRow['status'], string> = {
+  placed: 'Entry waiting', done: 'Entered', skipped: 'Skipped', failed: 'Not placed', expired: 'Expired',
+}
+
+function AutoPaperCard() {
+  const q = useQuery({ queryKey: ['auto-paper'], queryFn: ui.autoPaper, refetchInterval: 30_000 })
+  return (
+    <div className="card">
+      <SectionHead title="Auto paper trading" />
+      <QueryView q={q}>
+        {(d) => (
+          <div className="col" style={{ gap: 8 }}>
+            <span>
+              {d.enabled ? 'On' : 'Off'}
+              {d.account && <span className="faint small-text"> · account “{d.account.name}”, start ₹{fmt(dec(d.account.capital))} · open it on Paper Desk</span>}
+            </span>
+            {d.recent.length === 0 ? (
+              <EmptyState title="No picks handled yet">New advisor picks appear here once auto paper trading is on.</EmptyState>
+            ) : (
+              <div className="table-wrap"><table>
+                <thead><tr><th>Pick</th><th className="num">Qty</th><th>Result</th><th>When</th></tr></thead>
+                <tbody>
+                  {d.recent.map((r) => (
+                    <tr key={r.rec_id}>
+                      <td>{r.side} {r.symbol}</td>
+                      <td className="num">{r.qty || '–'}</td>
+                      <td>{AUTO_LABEL[r.status]}{r.reason && <span className="faint small-text"> · {r.reason}</span>}</td>
+                      <td className="faint small-text">{ago(r.updated_at)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table></div>
+            )}
+          </div>
+        )}
+      </QueryView>
+    </div>
   )
 }
 
@@ -294,6 +338,7 @@ export function SettingsPage() {
       </section>
       <section className="g-2">
         <PushCard />
+        <AutoPaperCard />
       </section>
     </div>
   )
