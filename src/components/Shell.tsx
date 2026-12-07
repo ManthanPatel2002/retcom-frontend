@@ -23,7 +23,6 @@ const PRIMARY: NavItem[] = [
   { to: '/advisor', label: 'AI Advisor', icon: 'spark', badge: true },
   { to: '/explore', label: 'Market Explorer', icon: 'compass' },
   { to: '/chain', label: 'Option Chain', icon: 'chain' },
-  { to: '/lab', label: 'Strategy Lab', icon: 'flask' },
   { to: '/paper', label: 'Paper Trading', icon: 'paper' },
 ]
 const SECONDARY: NavItem[] = [

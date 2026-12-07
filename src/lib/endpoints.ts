@@ -15,6 +15,10 @@ export const ui = {
     call(S.UserSettings, '/settings', { method: 'PUT', ...json(body) }),
   alerts: () => call(S.Alerts, '/alerts'),
   autoPaper: () => call(S.AutoPaper, '/auto-paper'),
+  hubOverview: () => call(S.HubOverview, '/paper-hub/overview'),
+  hubStrategy: (id: string) => call(S.HubStrategy, `/paper-hub/strategies/${encodeURIComponent(id)}`),
+  hubBacktest: (id: string) => call(S.HubBacktest, `/paper-hub/backtests/${encodeURIComponent(id)}`),
+  hubPicks: (hours = 24) => call(S.HubPicks, `/paper-hub/picks?hours=${hours}`),
   pushKey: () => call(S.PushKey, '/push/key'),
   pushSubscribe: (body: { endpoint: string; keys: { p256dh: string; auth: string } }) =>
     call(z.undefined(), '/push/subscriptions', { method: 'POST', ...json(body) }),

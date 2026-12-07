@@ -820,3 +820,142 @@ export const Alerts = z.object({
   checked_at: z.string(),
 })
 export type Alerts = z.infer<typeof Alerts>
+
+// ── Paper Trading area (/paper-hub): 5-style strategy library ─────────────────────────────────
+const ratio = z.number().nullable() // display-only statistics (R multiples, rates); money stays string
+export const HubParam = z.object({ name: z.string(), default: num, min: num, max: num, note: z.string() })
+export const ReportSummary = z.object({
+  id: z.string(),
+  kind: z.enum(['backtest', 'walk_forward']),
+  created_at: z.string(),
+  start: z.string(),
+  end: z.string(),
+  params: z.record(z.string(), z.string()),
+  trades: z.number().int().nullable(),
+  synthetic: z.boolean().nullable(),
+  expectancy_r: ratio,
+  profit_factor: ratio,
+  net_inr: numOrNull,
+  max_dd: ratio,
+  avg_win_r: ratio,
+  avg_loss_r: ratio,
+  technical_only: z.boolean().nullable(),
+  win_rate: ratio,
+  win_rate_ci95: z.tuple([z.number(), z.number()]).nullable(),
+  verdict: z.enum(['pass', 'fail']).nullable(),
+  gate_note: z.string().nullable().optional(),
+  wfe: ratio,
+  pbo: ratio,
+})
+export type ReportSummary = z.infer<typeof ReportSummary>
+export const HubPaper = z.object({
+  account_id: z.string().nullable(),
+  account_name: z.string().optional(),
+  capital_inr: num.optional(),
+  trades: z.number().int(),
+  wins: z.number().int().optional(),
+  win_rate: ratio.optional(),
+  win_rate_ci95: z.tuple([z.number(), z.number()]).nullable().optional(),
+  net_pnl_inr: num.optional(),
+  best_inr: numOrNull.optional(),
+  worst_inr: numOrNull.optional(),
+})
+export type HubPaper = z.infer<typeof HubPaper>
+const HubMeta = {
+  id: z.string(),
+  name: z.string(),
+  style: z.string(),
+  timeframe: z.string(),
+  decides_at_ist: z.string(),
+  uses: z.array(z.string()),
+  rules: z.string(),
+  params: z.array(HubParam),
+  paper: HubPaper,
+  auto: z.record(z.string(), z.number().int()),
+}
+export const HubCard = z.object({
+  ...HubMeta,
+  backtest: ReportSummary.nullable(),
+  walk_forward: ReportSummary.nullable(),
+  picks_24h: z.number().int(),
+})
+export type HubCard = z.infer<typeof HubCard>
+export const HubOverview = z.object({ as_of: z.string(), strategies: z.array(HubCard), note: z.string() })
+
+const GateRow = z.object({ verdict: z.string() })
+export const BtYear = z.object({ year: z.number().int(), trades: z.number().int(), win_rate: z.number(), expectancy_r: z.number(), net_inr: num })
+export const BtTrade = z.object({
+  symbol: z.string(),
+  day: z.string(),
+  side: z.string(),
+  entry_at: z.string(),
+  exit_at: z.string(),
+  exit_reason: z.string(),
+  entry: num,
+  exit: num,
+  r: num,
+  net: num,
+  synthetic: z.boolean(),
+  reasons: z.array(z.string()),
+})
+export type BtTrade = z.infer<typeof BtTrade>
+export const BtWindow = z.object({
+  train_start: z.string(),
+  train_end: z.string(),
+  test_start: z.string(),
+  test_end: z.string(),
+  params: z.record(z.string(), z.string()),
+  is_expectancy_r: ratio,
+  is_trades: z.number().int(),
+  oos_trades: z.number().int(),
+  oos_expectancy_r: ratio,
+})
+export const BacktestReport = z.object({
+  trades: z.number().int(),
+  synthetic: z.boolean(),
+  expectancy_r: ratio,
+  profit_factor: ratio,
+  net_inr: num,
+  max_dd: z.number(),
+  exits: z.record(z.string(), z.number().int()),
+  years: z.array(BtYear),
+  equity: z.array(z.number()),
+  gates: z.object({
+    passed: z.boolean().optional(),
+    note: z.string().optional(),
+    win_rate: ratio.optional(),
+    win_rate_ci95: z.tuple([z.number(), z.number()]).nullable().optional(),
+    deflated_sharpe: GateRow.optional(),
+    pbo: GateRow.optional(),
+    monte_carlo: GateRow.optional(),
+    anti_fake: GateRow.optional(),
+  }),
+  walk_forward: z
+    .object({ windows: z.array(BtWindow), wfe: ratio, pbo: ratio, chosen_params: z.record(z.string(), z.string()) })
+    .optional(),
+  coverage: z.record(z.string(), z.unknown()).optional(),
+  recent_trades: z.array(BtTrade).optional(),
+})
+export type BacktestReport = z.infer<typeof BacktestReport>
+const WithReport = ReportSummary.extend({ report: BacktestReport })
+export const HubAutoTrade = z.object({
+  rec_id: z.string(),
+  symbol: z.string(),
+  side: z.string(),
+  qty: z.number().int(),
+  status: z.string(),
+  reason: z.string(),
+  legs: z.number().int(),
+  created_at: z.string(),
+})
+export const HubStrategy = z.object({
+  ...HubMeta,
+  backtest: WithReport.nullable(),
+  walk_forward: WithReport.nullable(),
+  history: z.array(ReportSummary),
+  auto_trades: z.array(HubAutoTrade),
+  picks: z.array(RecCard.extend({ strategy_id: z.string() })),
+})
+export type HubStrategy = z.infer<typeof HubStrategy>
+export const HubBacktest = WithReport.extend({ strategy_id: z.string() })
+export const HubPicks = z.object({ as_of: z.string(), items: z.array(RecCard) })

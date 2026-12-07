@@ -76,7 +76,7 @@ function LivePortfolioCard() {
 function PaperCapitalCard() {
   const { account } = useSession()
   const f = usePaperFunds(account?.id ?? null)
-  if (!account) return <StatCard label="Paper capital" value="—" sub={<Link to="/paper">Create a paper account →</Link>} />
+  if (!account) return <StatCard label="Paper capital" value="—" sub={<Link to="/paper?section=desk">Create a paper account →</Link>} />
   if (f.isPending) return <div className="card"><Loading /></div>
   if (f.error) return <div className="card"><ErrorState error={f.error} /></div>
   const equity = f.data?.equity ?? f.data?.cash
@@ -324,7 +324,7 @@ function Leaderboard() {
   const q = useQuery({ queryKey: ['leaderboard', v], queryFn: ui.leaderboard })
   return (
     <div className="card">
-      <SectionHead title="Strategy leaderboard" right={<Link to="/lab">Lab →</Link>} />
+      <SectionHead title="Strategy leaderboard" right={<Link to="/paper?section=lab">Lab →</Link>} />
       <QueryView
         q={q}
         isEmpty={(d) => d.items.length === 0}
@@ -418,10 +418,10 @@ function QuickActions() {
   const items = [
     { label: 'Ask the advisor', to: '/advisor' },
     { label: 'Add to watchlist', to: '/watchlist' },
-    { label: 'Run a backtest', to: '/lab?tab=backtests' },
+    { label: 'Run a backtest', to: '/paper?section=lab&tab=backtests' },
     { label: 'Option chain', to: '/chain' },
     { label: 'Reports', to: '/analytics' },
-    { label: 'Paper order', to: '/paper' },
+    { label: 'Paper order', to: '/paper?section=desk' },
   ]
   return (
     <div className="card">

@@ -14,8 +14,8 @@ import { StrategyProvider } from './pages/strategy-store'
 const CommandCenter = lazy(() => import('./pages/CommandCenter').then((m) => ({ default: m.CommandCenter })))
 const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.Advisor })))
 const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
-const StrategyLab = lazy(() => import('./pages/StrategyLab').then((m) => ({ default: m.StrategyLab })))
-const PaperDesk = lazy(() => import('./pages/PaperDesk').then((m) => ({ default: m.PaperDesk })))
+const PaperHub = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.PaperHub })))
+const StrategyDetail = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.StrategyDetail })))
 const Explore = lazy(() => import('./pages/Market').then((m) => ({ default: m.Explore })))
 const Screener = lazy(() => import('./pages/Market').then((m) => ({ default: m.Screener })))
 const WatchlistPage = lazy(() => import('./pages/Market').then((m) => ({ default: m.WatchlistPage })))
@@ -45,8 +45,9 @@ function Routed() {
               <Route path="/" element={<CommandCenter />} />
               <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
               <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
-              <Route path="/lab" element={<Lazy><StrategyLab /></Lazy>} />
-              <Route path="/paper" element={<Lazy><PaperDesk /></Lazy>} />
+              <Route path="/lab" element={<Navigate to="/paper?section=lab" replace />} />
+              <Route path="/paper" element={<Lazy><PaperHub /></Lazy>} />
+              <Route path="/paper/strategy/:id" element={<Lazy><StrategyDetail /></Lazy>} />
               <Route path="/explore" element={<Lazy><Explore /></Lazy>} />
               <Route path="/screener" element={<Lazy><Screener /></Lazy>} />
               <Route path="/watchlist" element={<Lazy><WatchlistPage /></Lazy>} />

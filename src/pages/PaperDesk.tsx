@@ -318,7 +318,7 @@ export function PaperDesk() {
         </div>
         <div className="tabs" role="tablist" style={{ marginTop: 14 }}>
           {TABS.map((t) => (
-            <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => setParams({ tab: t.key }, { replace: true })}>
+            <button key={t.key} role="tab" aria-selected={tab === t.key} className={tab === t.key ? 'on' : ''} onClick={() => setParams((p) => { p.set('tab', t.key); return p }, { replace: true })}>
               {t.label}
             </button>
           ))}

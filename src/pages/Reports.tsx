@@ -89,7 +89,7 @@ function PaperReports({ accountId }: { accountId: string }) {
   return (
     <section className="g-2">
       <div className="card">
-        <SectionHead title="Paper journal · 1 year" right={<Link to="/paper">Desk →</Link>} />
+        <SectionHead title="Paper journal · 1 year" right={<Link to="/paper?section=desk">Desk →</Link>} />
         <QueryView q={journal}>
           {(j) => (
             <div className="col" style={{ gap: 6 }}>
@@ -164,7 +164,7 @@ export function Analytics() {
           )}
         </QueryView>
       </section>
-      {account ? <PaperReports accountId={account.id} /> : <div className="card"><EmptyState title="No paper account">Create one on the <Link to="/paper">Paper Desk</Link>.</EmptyState></div>}
+      {account ? <PaperReports accountId={account.id} /> : <div className="card"><EmptyState title="No paper account">Create one on the <Link to="/paper?section=desk">Paper Desk</Link>.</EmptyState></div>}
     </div>
   )
 }
