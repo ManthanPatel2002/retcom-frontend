@@ -1,0 +1,21 @@
+# systemd *user* service for local personal use. Install: cp to ~/.config/systemd/user/, then
+#   systemctl --user daemon-reload && systemctl --user enable --now <unit>
+# Secrets are read from the repo .env (git-ignored), never from this file.
+# Vite dev server on http://localhost:5173, proxying /api to the local API. Logs: journalctl --user -u retcom-ui -f
+
+[Unit]
+Description=Retcom web UI (Vite dev server :5173)
+After=network-online.target retcom-api.service
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Documents/Retcom/frontend
+Environment=API_PROXY_TARGET=http://localhost:8002
+Environment=PATH=%h/.nvm/versions/node/v26.10.0/bin:/usr/bin:/bin
+ExecStart=%h/.nvm/versions/node/v26.10.0/bin/npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
