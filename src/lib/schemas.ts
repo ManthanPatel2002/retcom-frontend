@@ -330,6 +330,8 @@ export const RecStyle = z.enum(['intraday', 'swing', 'long_term', 'options'])
 export type RecStyle = z.infer<typeof RecStyle>
 
 export const RecCard = z.object({
+  agent: z.string().nullable().optional(),
+  book: z.enum(['leader', 'agent']).optional(),
   id: z.string(),
   run_id: z.string(),
   created_at: z.string(),
@@ -959,3 +961,184 @@ export const HubStrategy = z.object({
 export type HubStrategy = z.infer<typeof HubStrategy>
 export const HubBacktest = WithReport.extend({ strategy_id: z.string() })
 export const HubPicks = z.object({ as_of: z.string(), items: z.array(RecCard) })
+
+// ── Multi-agent advisor (design boards 07-11; backend /agents, /skills) ─────────────────────────
+export const AGENT_IDS = ['news-trader', 'fundamental-trader', 'technical-trader', 'fundtech-trader', 'option-trader'] as const
+export const AgentId = z.enum(AGENT_IDS)
+export type AgentId = z.infer<typeof AgentId>
+const numOrNullOpt = numOrNull.optional()
+export const BookMetrics = z.object({
+  n: z.number().int(),
+  wins: z.number().int(),
+  win_rate: numOrNull,
+  expectancy_r: numOrNull,
+  avg_win_r: numOrNullOpt,
+  avg_loss_r: numOrNullOpt,
+  profit_factor: numOrNull,
+  net_pnl_inr: numOrNull,
+  max_drawdown_inr: numOrNullOpt,
+  sample_ok: z.boolean(),
+  ci90_low_r: numOrNullOpt,
+})
+export type BookMetrics = z.infer<typeof BookMetrics>
+const AgentStatusTxt = z.enum(['active', 'paused'])
+export const AgentCard = z.object({
+  agent: AgentId,
+  name: z.string(),
+  color: z.string(),
+  about: z.string(),
+  horizons: z.array(z.string()),
+  instrument: z.string(),
+  weight: num,
+  capital_inr: num,
+  status: AgentStatusTxt,
+  status_reason: z.string(),
+  skills_own: z.number().int(),
+  skills_shared: z.number().int(),
+  strategies: z.number().int(),
+  paper_30d: BookMetrics,
+  rank_score: numOrNull,
+  signals_today: z.number().int(),
+  rejected_today: z.number().int(),
+  best_strategy: z.string().nullable(),
+})
+export type AgentCard = z.infer<typeof AgentCard>
+export const Agents = z.object({
+  as_of: z.string(),
+  leader: z.object({ agent: z.string(), name: z.string(), about: z.string(), decisions_today: z.number().int() }),
+  items: z.array(AgentCard),
+  note: z.string(),
+})
+export const Vote = z.object({ agent: z.string(), signed: num, weight: num, source: z.string().optional() })
+export const DecisionRow = z.object({
+  decision_id: z.string(),
+  symbol: z.string(),
+  horizon: z.string(),
+  votes: z.array(Vote),
+  score: num,
+  threshold: num,
+  final: z.string(),
+  size_mult: num,
+  tranches: z.number().int(),
+  rule: z.string(),
+  reason: z.string(),
+  candidate_id: z.string().nullable(),
+  status: z.string(),
+  rec_id: z.string().nullable(),
+})
+export type DecisionRow = z.infer<typeof DecisionRow>
+export const Consensus = z.object({ run_id: z.string().nullable(), items: z.array(DecisionRow) })
+export const AgentLeader = z.object({
+  agent: AgentId,
+  name: z.string(),
+  agent_book: BookMetrics,
+  leader_book: BookMetrics,
+  by_horizon: z.record(z.string(), BookMetrics),
+  rank_score: numOrNull,
+  enough_trades: z.boolean(),
+})
+export const AgentLeaderboard = z.object({
+  as_of: z.string(),
+  window_days: z.number().int(),
+  items: z.array(AgentLeader),
+  note: z.string(),
+})
+export const VersionRow = z.object({
+  version: z.number().int(),
+  status: z.string(),
+  status_note: z.string(),
+  status_at: z.string().nullable(),
+  params: z.record(z.string(), z.union([z.string(), z.number()])),
+  backtest_pf: z.union([z.number(), z.string()]).nullable().optional(),
+  oos_pf: z.union([z.number(), z.string()]).nullable().optional(),
+  max_dd_pct: z.union([z.number(), z.string()]).nullable().optional(),
+  gate6: z.object({ passed: z.boolean(), reasons: z.array(z.string()) }).passthrough().nullable().optional(),
+  passed_backtest_gates: z.boolean(),
+})
+export const AgentStrategy = z.object({
+  strategy_id: z.string(),
+  horizon: z.string(),
+  instrument: z.string(),
+  timeframe: z.string(),
+  versions: z.array(VersionRow),
+  stage: z.string(),
+  paper: BookMetrics.nullable(),
+})
+export type AgentStrategy = z.infer<typeof AgentStrategy>
+export const Workspace = z.object({
+  agent: AgentId,
+  name: z.string(),
+  about: z.string(),
+  color: z.string(),
+  horizons: z.array(z.string()),
+  instrument: z.string(),
+  weight: num,
+  capital_inr: num,
+  status: AgentStatusTxt,
+  status_reason: z.string(),
+  skills_own: z.array(z.object({ id: z.string(), version: z.number().int(), summary: z.string() })),
+  skills_shared: z.array(z.object({ id: z.string(), version: z.number().int() })),
+  knowledge: z.array(z.string()),
+  strategies: z.array(AgentStrategy),
+  signals_today: z.number().int(),
+  rejected_today: z.number().int(),
+  last_candidate: z.record(z.string(), z.unknown()).nullable(),
+  improvement_log: z.array(z.object({ at: z.string(), kind: z.string(), target: z.string(), text: z.string(), status: z.string() })),
+})
+export type Workspace = z.infer<typeof Workspace>
+export const Skills = z.object({
+  total: z.number().int(),
+  groups: z.record(z.string(), z.number().int()),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      group: z.string(),
+      version: z.number().int(),
+      summary: z.string(),
+      knowledge: z.array(z.string()),
+      used_by: z.array(z.string()),
+    }),
+  ),
+  rules: z.array(z.string()),
+})
+export const Factory = z.object({
+  as_of: z.string(),
+  split: z.record(z.string(), z.tuple([z.string(), z.string()])),
+  test_window_reads_quarter: z.number().int(),
+  matrix: z.array(
+    z.object({
+      agent: AgentId,
+      name: z.string(),
+      cells: z.record(
+        z.string(),
+        z.object({ n: z.number().int(), best_stage: z.string().nullable(), best_oos_pf: numOrNull, strategies: z.array(z.string()) }),
+      ),
+    }),
+  ),
+  promotion_queue: z.array(
+    z.object({
+      strategy_id: z.string(),
+      agent: z.string(),
+      version: z.number().int(),
+      gate6: z.object({ passed: z.boolean(), reasons: z.array(z.string()) }).passthrough().nullable().optional(),
+      paper: BookMetrics.nullable(),
+    }),
+  ),
+  gates: z.array(z.object({ gate: z.string(), rule: z.string() })),
+  drift: z.array(z.object({ strategy_id: z.string(), agent: z.string(), version: z.number().int(), note: z.string(), at: z.string().nullable() })),
+  registry_size: z.number().int(),
+})
+export type Factory = z.infer<typeof Factory>
+export const Research = z.object({
+  items: z.array(
+    z.object({
+      id: z.number().int(),
+      agent: z.string(),
+      horizon: z.string().nullable(),
+      text: z.string(),
+      status: z.string(),
+      result: z.string(),
+      created_at: z.string(),
+    }),
+  ),
+})

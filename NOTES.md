@@ -9,5 +9,6 @@
   Notifier refetches alerts on WS `alerts` events. 23 tests.
 - 2026-12-06: Strategy Lab: Clone / + New (swing params form), proposal backtest card with gate verdicts,
   Accept → paper test / Reject / Run backtest (admin).
+- 2026-12-11 (branch feat/multi-agent): pages `/agents`, `/agents/:id`, `/skills`, `/factory`, `/architecture` (pages/Agents.tsx), agent + book filter on Advisor, agent leaderboard on Command Center, zod contract test from real backend outputs. tsc, oxlint, 26 tests, build pass. Not checked visually in a browser yet.
 ## Next
 - Mobile (Expo) later.

@@ -24,6 +24,11 @@ const Analytics = lazy(() => import('./pages/Reports').then((m) => ({ default: m
 const News = lazy(() => import('./pages/Reports').then((m) => ({ default: m.News })))
 const AlertsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.AlertsPage })))
 const SettingsPage = lazy(() => import('./pages/Account').then((m) => ({ default: m.SettingsPage })))
+const AgentCommand = lazy(() => import('./pages/Agents').then((m) => ({ default: m.AgentCommand })))
+const AgentWorkspace = lazy(() => import('./pages/Agents').then((m) => ({ default: m.AgentWorkspace })))
+const SkillsLibrary = lazy(() => import('./pages/Agents').then((m) => ({ default: m.SkillsLibrary })))
+const StrategyFactory = lazy(() => import('./pages/Agents').then((m) => ({ default: m.StrategyFactory })))
+const Architecture = lazy(() => import('./pages/Agents').then((m) => ({ default: m.Architecture })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
 
 const queryClient = new QueryClient({
@@ -44,6 +49,11 @@ function Routed() {
             <Routes>
               <Route path="/" element={<CommandCenter />} />
               <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
+              <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
+              <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />
+              <Route path="/skills" element={<Lazy><SkillsLibrary /></Lazy>} />
+              <Route path="/factory" element={<Lazy><StrategyFactory /></Lazy>} />
+              <Route path="/architecture" element={<Lazy><Architecture /></Lazy>} />
               <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
               <Route path="/lab" element={<Navigate to="/paper?section=lab" replace />} />
               <Route path="/paper" element={<Lazy><PaperHub /></Lazy>} />

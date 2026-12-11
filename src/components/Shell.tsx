@@ -21,6 +21,8 @@ interface NavItem {
 const PRIMARY: NavItem[] = [
   { to: '/', label: 'Command Center', icon: 'grid' },
   { to: '/advisor', label: 'AI Advisor', icon: 'spark', badge: true },
+  { to: '/agents', label: 'AI Agents', icon: 'grid' },
+  { to: '/factory', label: 'Strategy Factory', icon: 'bars' },
   { to: '/explore', label: 'Market Explorer', icon: 'compass' },
   { to: '/chain', label: 'Option Chain', icon: 'chain' },
   { to: '/paper', label: 'Paper Trading', icon: 'paper' },
@@ -32,6 +34,8 @@ const SECONDARY: NavItem[] = [
   { to: '/analytics', label: 'Analytics & Reports', icon: 'bars' },
   { to: '/news', label: 'News & Insights', icon: 'news' },
   { to: '/alerts', label: 'Alerts', icon: 'bell' },
+  { to: '/skills', label: 'Skills Library', icon: 'news' },
+  { to: '/architecture', label: 'How it works', icon: 'compass' },
   { to: '/settings', label: 'Settings & Broker', icon: 'cog' },
 ]
 

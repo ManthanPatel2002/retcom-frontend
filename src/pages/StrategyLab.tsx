@@ -338,7 +338,7 @@ export function StrategyLab() {
   const ids = [...new Set([...(reg.data?.items.map((v) => v.strategy_id) ?? []), ...(lb.data?.items.map((x) => x.strategy_id) ?? [])])]
   const sel = params.get('strategy') && ids.includes(params.get('strategy') ?? '') ? (params.get('strategy') as string) : ids[0]
   const versions = reg.data?.items.filter((v) => v.strategy_id === sel) ?? []
-  const current = versions.find((v) => v.status === 'active') ?? versions[0]
+  const current = versions.find((v) => v.status === 'approved' || v.status === 'active') ?? versions[0]
   const lbRow = lb.data?.items.find((x) => x.strategy_id === sel)
   const proposals = changes.data?.items.filter((c) => c.status === 'proposed' && sel && c.target.startsWith(sel.split('_')[0] ?? sel)).length ?? 0
   const gates = current ? SetupGates.safeParse(current.metrics) : null

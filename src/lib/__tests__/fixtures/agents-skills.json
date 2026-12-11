@@ -1,0 +1,447 @@
+{
+ "total": 31,
+ "groups": {
+  "global": 8,
+  "leader": 3,
+  "run": 6,
+  "support": 3,
+  "agent": 11
+ },
+ "items": [
+  {
+   "id": "news-check",
+   "group": "global",
+   "version": 2,
+   "summary": "Event mode and high-impact news before any idea.",
+   "knowledge": [
+    "stock-market/knowledge/news/NEWS-CHECK-WORKFLOW.md",
+    "stock-market/knowledge/news/economic-calendar.md",
+    "stock-market/knowledge/news/news-impact-playbook.md"
+   ],
+   "used_by": [
+    "financial-advisor",
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader"
+   ]
+  },
+  {
+   "id": "regime-check",
+   "group": "global",
+   "version": 1,
+   "summary": "Market regime (trend, volatility, breadth, macro) and allowed styles.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": [
+    "financial-advisor",
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader"
+   ]
+  },
+  {
+   "id": "risk-sizing",
+   "group": "global",
+   "version": 2,
+   "summary": "Size a candidate, check every limit and the agent budget; veto on failure.",
+   "knowledge": [
+    "stock-market/knowledge/05-technical-analysis/risk-management-position-sizing.md",
+    "stock-market/knowledge/16-risk-and-portfolio/risk-of-ruin-and-drawdown-control.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader",
+    "risk-manager"
+   ]
+  },
+  {
+   "id": "data-access",
+   "group": "global",
+   "version": 1,
+   "summary": "Which CLI gives which data, freshness rules and missing-data handling.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/data-inputs-catalogue.md",
+    "stock-market/knowledge/19-events/corporate-action-adjustments.md",
+    "stock-market/knowledge/02-official-sources/trading-hours-and-sessions.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader"
+   ]
+  },
+  {
+   "id": "trade-candidate",
+   "group": "global",
+   "version": 1,
+   "summary": "The structured candidate and view an agent hands to the leader.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader"
+   ]
+  },
+  {
+   "id": "backtest-run",
+   "group": "global",
+   "version": 1,
+   "summary": "Walk-forward backtests on fixed splits, gates, and reading the report honestly.",
+   "knowledge": [
+    "stock-market/knowledge/17-quant/robustness-testing.md",
+    "stock-market/knowledge/17-quant/strategy-evaluation-metrics.md",
+    "stock-market/knowledge/05-technical-analysis/evidence-and-backtesting.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader",
+    "performance-reviewer"
+   ]
+  },
+  {
+   "id": "strategy-lifecycle",
+   "group": "global",
+   "version": 1,
+   "summary": "Hypothesis -> rules -> new version -> backtest -> paper -> approval or rollback.",
+   "knowledge": [
+    "stock-market/knowledge/17-quant/strategy-evaluation-metrics.md",
+    "stock-market/knowledge/17-quant/robustness-testing.md",
+    "stock-market/knowledge/24-algo-trading/execution-and-backtest-infrastructure.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader",
+    "performance-reviewer"
+   ]
+  },
+  {
+   "id": "daily-review",
+   "group": "global",
+   "version": 2,
+   "summary": "Grade outcomes per agent, style and strategy; propose evidence-based changes.",
+   "knowledge": [
+    "stock-market/knowledge/17-quant/strategy-evaluation-metrics.md",
+    "stock-market/knowledge/17-quant/robustness-testing.md"
+   ],
+   "used_by": [
+    "news-trader",
+    "fundamental-trader",
+    "technical-trader",
+    "fundtech-trader",
+    "option-trader",
+    "performance-reviewer"
+   ]
+  },
+  {
+   "id": "recommendation-report",
+   "group": "leader",
+   "version": 2,
+   "summary": "Run report: market view, consensus table, per-agent section, vetoes, open positions.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": [
+    "financial-advisor"
+   ]
+  },
+  {
+   "id": "consensus",
+   "group": "leader",
+   "version": 1,
+   "summary": "Weighted agent votes, correlation discount, thresholds, routing; never a majority vote.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md",
+    "stock-market/knowledge/17-quant/factor-investing-india.md"
+   ],
+   "used_by": [
+    "financial-advisor"
+   ]
+  },
+  {
+   "id": "capital-allocation",
+   "group": "leader",
+   "version": 1,
+   "summary": "Paper capital and risk budget per agent from out-of-sample paper results.",
+   "knowledge": [
+    "stock-market/knowledge/16-risk-and-portfolio/portfolio-allocation.md",
+    "stock-market/knowledge/16-risk-and-portfolio/risk-of-ruin-and-drawdown-control.md"
+   ],
+   "used_by": [
+    "financial-advisor"
+   ]
+  },
+  {
+   "id": "advisor-premarket",
+   "group": "run",
+   "version": 2,
+   "summary": "Run the premarket flow.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "advisor-intraday",
+   "group": "run",
+   "version": 2,
+   "summary": "Run the intraday flow.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "advisor-eod",
+   "group": "run",
+   "version": 2,
+   "summary": "Run the eod flow.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "advisor-weekly",
+   "group": "run",
+   "version": 2,
+   "summary": "Run the weekly flow.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "advisor-review",
+   "group": "run",
+   "version": 2,
+   "summary": "Run the review flow.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "advisor-status",
+   "group": "run",
+   "version": 1,
+   "summary": "Data health, drawdown state and open paper trades.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/recommendation-framework.md"
+   ],
+   "used_by": []
+  },
+  {
+   "id": "global-cues",
+   "group": "support",
+   "version": 1,
+   "summary": "Overnight global markets -> India open bias.",
+   "knowledge": [
+    "stock-market/knowledge/10-global-markets/global-factors-india.md"
+   ],
+   "used_by": [
+    "global-markets"
+   ]
+  },
+  {
+   "id": "commodity-fx-check",
+   "group": "support",
+   "version": 1,
+   "summary": "Crude, metals, USD/INR, yields -> sector effects.",
+   "knowledge": [
+    "stock-market/knowledge/11-commodities/commodity-market-linkages.md",
+    "stock-market/knowledge/13-economics-macro/macro-sector-impact-matrix.md"
+   ],
+   "used_by": [
+    "commodity-fx"
+   ]
+  },
+  {
+   "id": "flow-analysis",
+   "group": "support",
+   "version": 1,
+   "summary": "FII/DII, participant OI, deals, insider activity.",
+   "knowledge": [
+    "stock-market/knowledge/18-market-microstructure/block-bulk-and-special-windows.md"
+   ],
+   "used_by": [
+    "money-flows"
+   ]
+  },
+  {
+   "id": "technical-scan",
+   "group": "agent",
+   "version": 2,
+   "summary": "Run the agent's technical strategies and review their candidates.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/swing-positional-playbook.md",
+    "stock-market/knowledge/20-recommendation-playbooks/intraday-playbook.md",
+    "stock-market/knowledge/05-technical-analysis/multi-timeframe-analysis.md",
+    "stock-market/knowledge/05-technical-analysis/stop-loss-and-targets.md"
+   ],
+   "used_by": [
+    "technical-trader",
+    "fundtech-trader"
+   ]
+  },
+  {
+   "id": "fundamental-scorecard",
+   "group": "agent",
+   "version": 1,
+   "summary": "Quality, growth, valuation, balance sheet and governance red flags.",
+   "knowledge": [
+    "stock-market/knowledge/03-fundamental-analysis/key-ratios.md",
+    "stock-market/knowledge/03-fundamental-analysis/valuation-methods.md",
+    "stock-market/knowledge/03-fundamental-analysis/earnings-quality-red-flags.md"
+   ],
+   "used_by": [
+    "fundamental-trader",
+    "fundtech-trader"
+   ]
+  },
+  {
+   "id": "options-chain-analysis",
+   "group": "agent",
+   "version": 2,
+   "summary": "OI build-up, PCR, IV rank, max pain, liquidity; defined-risk structures only.",
+   "knowledge": [
+    "stock-market/knowledge/14-derivatives/oi-and-option-chain-analysis.md",
+    "stock-market/knowledge/14-derivatives/implied-volatility.md",
+    "stock-market/knowledge/20-recommendation-playbooks/options-playbook.md"
+   ],
+   "used_by": [
+    "option-trader"
+   ]
+  },
+  {
+   "id": "event-impact",
+   "group": "agent",
+   "version": 1,
+   "summary": "Classify an event, check source and priced-in, estimate impact horizon.",
+   "knowledge": [
+    "stock-market/knowledge/news/news-impact-playbook.md",
+    "stock-market/knowledge/news/sources-india.md",
+    "stock-market/knowledge/19-events/event-calendar.md"
+   ],
+   "used_by": [
+    "news-trader"
+   ]
+  },
+  {
+   "id": "news-strategy",
+   "group": "agent",
+   "version": 1,
+   "summary": "News Trader strategies per horizon and how to improve them.",
+   "knowledge": [
+    "stock-market/knowledge/news/news-impact-playbook.md",
+    "stock-market/knowledge/19-events/results-season-playbook.md"
+   ],
+   "used_by": [
+    "news-trader"
+   ]
+  },
+  {
+   "id": "results-day-setup",
+   "group": "agent",
+   "version": 1,
+   "summary": "Results-day surprise setups (Fundamental intraday and swing).",
+   "knowledge": [
+    "stock-market/knowledge/19-events/results-season-playbook.md",
+    "stock-market/knowledge/03-fundamental-analysis/quarterly-results.md"
+   ],
+   "used_by": [
+    "fundamental-trader"
+   ]
+  },
+  {
+   "id": "fundamental-strategy",
+   "group": "agent",
+   "version": 1,
+   "summary": "Fundamental Trader strategies per horizon and how to improve them.",
+   "knowledge": [
+    "stock-market/knowledge/20-recommendation-playbooks/long-term-investing-playbook.md",
+    "stock-market/knowledge/03-fundamental-analysis/valuation-methods.md"
+   ],
+   "used_by": [
+    "fundamental-trader"
+   ]
+  },
+  {
+   "id": "technical-strategy",
+   "group": "agent",
+   "version": 1,
+   "summary": "Technical Trader strategies per horizon and how to improve them.",
+   "knowledge": [
+    "stock-market/knowledge/05-technical-analysis/trading-setups.md",
+    "stock-market/knowledge/05-technical-analysis/indicator-failure-cases.md"
+   ],
+   "used_by": [
+    "technical-trader"
+   ]
+  },
+  {
+   "id": "confluence-setup",
+   "group": "agent",
+   "version": 1,
+   "summary": "Fundamental shortlist + technical timing with thresholds fixed in advance.",
+   "knowledge": [
+    "stock-market/knowledge/17-quant/factor-investing-india.md",
+    "stock-market/knowledge/20-recommendation-playbooks/swing-positional-playbook.md"
+   ],
+   "used_by": [
+    "fundtech-trader"
+   ]
+  },
+  {
+   "id": "option-strike-selection",
+   "group": "agent",
+   "version": 1,
+   "summary": "Pick strikes by premium, liquidity (spread, OI) and max loss.",
+   "knowledge": [
+    "stock-market/knowledge/14-derivatives/option-greeks-in-depth.md",
+    "stock-market/knowledge/14-derivatives/oi-and-option-chain-analysis.md",
+    "stock-market/knowledge/02-official-sources/fo-rules.md"
+   ],
+   "used_by": [
+    "option-trader"
+   ]
+  },
+  {
+   "id": "option-strategy",
+   "group": "agent",
+   "version": 1,
+   "summary": "Option Trader strategies (intraday, swing) and how to improve them.",
+   "knowledge": [
+    "stock-market/knowledge/14-derivatives/option-strategy-selection-and-risk.md",
+    "stock-market/knowledge/20-recommendation-playbooks/options-playbook.md"
+   ],
+   "used_by": [
+    "option-trader"
+   ]
+  }
+ ],
+ "rules": [
+  "Skills hold procedure; facts live in the knowledge base with sources.",
+  "Skills change only in a reviewed Claude Code session, never from the web app.",
+  "No skill can place orders; the risk engine must pass every trade."
+ ]
+}

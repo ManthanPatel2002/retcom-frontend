@@ -1,0 +1,196 @@
+{
+ "as_of": "2026-12-10T19:17:52.655800+00:00",
+ "split": {
+  "develop": [
+   "2020-07-01",
+   "2023-06-30"
+  ],
+  "validate": [
+   "2023-07-01",
+   "2024-11-30"
+  ],
+  "test": [
+   "2024-12-01",
+   "2025-12-31"
+  ]
+ },
+ "test_window_reads_quarter": 0,
+ "matrix": [
+  {
+   "agent": "news-trader",
+   "name": "News Trader",
+   "cells": {
+    "intraday": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "intraday_news"
+     ]
+    },
+    "swing": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "news_results_drift"
+     ]
+    },
+    "long_term": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "news_rerating_hold"
+     ]
+    }
+   }
+  },
+  {
+   "agent": "fundamental-trader",
+   "name": "Fundamental Trader",
+   "cells": {
+    "intraday": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "fund_results_day"
+     ]
+    },
+    "swing": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": "1.139",
+     "strategies": [
+      "fund_earnings_accel"
+     ]
+    },
+    "long_term": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": "3.021",
+     "strategies": [
+      "fund_quality_value"
+     ]
+    }
+   }
+  },
+  {
+   "agent": "technical-trader",
+   "name": "Technical Trader",
+   "cells": {
+    "intraday": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "tech_orb"
+     ]
+    },
+    "swing": {
+     "n": 2,
+     "best_stage": "candidate",
+     "best_oos_pf": "1.904",
+     "strategies": [
+      "tech_pullback",
+      "tech_52wk_breakout"
+     ]
+    },
+    "long_term": {
+     "n": 1,
+     "best_stage": "backtested",
+     "best_oos_pf": "2.323",
+     "strategies": [
+      "tech_trend_hold"
+     ]
+    }
+   }
+  },
+  {
+   "agent": "fundtech-trader",
+   "name": "Fundamental + Technical",
+   "cells": {
+    "intraday": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "ft_quality_orb"
+     ]
+    },
+    "swing": {
+     "n": 1,
+     "best_stage": "approved",
+     "best_oos_pf": "0.881",
+     "strategies": [
+      "swing_ft"
+     ]
+    },
+    "long_term": {
+     "n": 1,
+     "best_stage": "approved",
+     "best_oos_pf": "4.579",
+     "strategies": [
+      "longterm_ft"
+     ]
+    }
+   }
+  },
+  {
+   "agent": "option-trader",
+   "name": "Option Trader",
+   "cells": {
+    "intraday": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "options_intraday"
+     ]
+    },
+    "swing": {
+     "n": 1,
+     "best_stage": "candidate",
+     "best_oos_pf": null,
+     "strategies": [
+      "options_weekly"
+     ]
+    }
+   }
+  }
+ ],
+ "promotion_queue": [],
+ "gates": [
+  {
+   "gate": "1 data",
+   "rule": "survivorship-free universe, adjusted prices, point-in-time fundamentals, costs and slippage"
+  },
+  {
+   "gate": "2 in-sample",
+   "rule": "expectancy \u2265 0.10R, PF \u2265 1.3, \u2265 100 trades"
+  },
+  {
+   "gate": "3 out-of-sample",
+   "rule": "PF \u2265 1.4, max DD \u2264 8% after costs"
+  },
+  {
+   "gate": "4 robustness",
+   "rule": "\u00b120% params, 2 of 3 regimes, PBO < 0.30"
+  },
+  {
+   "gate": "5 Monte Carlo",
+   "rule": "P(ruin) < 0.01"
+  },
+  {
+   "gate": "6 paper",
+   "rule": "\u2265 30 trades and 20 days; within 25% of backtest"
+  },
+  {
+   "gate": "7 approval",
+   "rule": "your manual approval (paper only, no live orders)"
+  }
+ ],
+ "drift": [],
+ "registry_size": 15
+}

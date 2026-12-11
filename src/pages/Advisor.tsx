@@ -15,7 +15,7 @@ import { ask } from '../lib/ask'
 import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
-import { type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
+import { AGENT_IDS, AgentId, type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
 import { ago, istHm, istShort } from '../lib/time'
 
 const STYLE_ORDER: RecStyle[] = ['intraday', 'swing', 'long_term', 'options']
@@ -52,7 +52,7 @@ function Card({ r, on, onPick }: { r: RecCard; on: boolean; onPick: () => void }
             {!r.live && <span className="badge">{r.status}</span>}
           </div>
           <div className="small-text faint">
-            {r.exchange} · {r.sector} · {r.strategy_id} v{r.strategy_version}
+            {r.exchange} · {r.sector} · {r.strategy_id} v{r.strategy_version}{r.agent ? ` · ${r.agent.replace('-trader', '')}` : ''}{r.book === 'agent' ? ' · agent book' : ''}
           </div>
         </div>
         <div style={{ width: 120 }}>
@@ -378,7 +378,10 @@ export function Advisor() {
   const v = useAdvisorVersion()
   const style = RecStyle.catch('swing').parse(params.get('style') ?? 'swing')
   const [scope, setScope] = useState<'live' | 'all'>('live')
-  const list = useQuery({ queryKey: ['recs', style, scope, v], queryFn: () => ui.recs(style, scope, 30), placeholderData: (p) => p })
+  const agentP = AgentId.safeParse(params.get('agent'))
+  const agent = agentP.success ? agentP.data : undefined
+  const book = params.get('book') === 'agent' ? 'agent' : 'leader'
+  const list = useQuery({ queryKey: ['recs', style, scope, v, agent, book], queryFn: () => ui.recs(style, scope, 30, agent, book), placeholderData: (p) => p })
   const { account } = useSession()
   const items = list.data?.items ?? []
   const picked = params.get('rec')
@@ -427,8 +430,16 @@ export function Advisor() {
             ))}
           </div>
           <div className="seg" role="group" aria-label="Scope">
-            <button className={scope === 'live' ? 'on' : ''} onClick={() => setScope('live')}>Live</button>
+            <button className={scope === 'live' ? 'on' : ''} onClick={() => setScope('live')}>Open</button>
             <button className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>History</button>
+          </div>
+          <select aria-label="Agent" value={agent ?? ''} onChange={(e) => set('agent', e.target.value || null)}>
+            <option value="">All agents</option>
+            {AGENT_IDS.map((a) => <option key={a} value={a}>{a.replace('-trader', '').replace('fundtech', 'fund+tech')}</option>)}
+          </select>
+          <div className="seg" role="group" aria-label="Book">
+            <button className={book === 'leader' ? 'on' : ''} onClick={() => set('book', null)} title="Published by the leader after consensus">Leader book</button>
+            <button className={book === 'agent' ? 'on' : ''} onClick={() => set('book', 'agent')} title="Every risk-passed idea of the agents, paper only">Agent books</button>
           </div>
           <span className="grow" />
           {blurb && <span className="small-text muted">{blurb}</span>}

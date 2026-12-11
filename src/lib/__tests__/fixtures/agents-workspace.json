@@ -1,0 +1,193 @@
+{
+ "agent": "technical-trader",
+ "name": "Technical Trader",
+ "about": "Price, volume and volatility; indicators count only if they add value after costs.",
+ "color": "#C4A6FF",
+ "horizons": [
+  "intraday",
+  "swing",
+  "long_term"
+ ],
+ "instrument": "equity",
+ "weight": "0.2000",
+ "capital_inr": "100000",
+ "status": "active",
+ "status_reason": "",
+ "skills_own": [
+  {
+   "id": "technical-scan",
+   "version": 2,
+   "summary": "Run the agent's technical strategies and review their candidates."
+  },
+  {
+   "id": "technical-strategy",
+   "version": 1,
+   "summary": "Technical Trader strategies per horizon and how to improve them."
+  }
+ ],
+ "skills_shared": [
+  {
+   "id": "news-check",
+   "version": 2
+  },
+  {
+   "id": "regime-check",
+   "version": 1
+  },
+  {
+   "id": "risk-sizing",
+   "version": 2
+  },
+  {
+   "id": "data-access",
+   "version": 1
+  },
+  {
+   "id": "trade-candidate",
+   "version": 1
+  },
+  {
+   "id": "backtest-run",
+   "version": 1
+  },
+  {
+   "id": "strategy-lifecycle",
+   "version": 1
+  },
+  {
+   "id": "daily-review",
+   "version": 2
+  }
+ ],
+ "knowledge": [
+  "stock-market/knowledge/20-recommendation-playbooks/swing-positional-playbook.md",
+  "stock-market/knowledge/20-recommendation-playbooks/intraday-playbook.md",
+  "stock-market/knowledge/05-technical-analysis/trading-setups.md"
+ ],
+ "strategies": [
+  {
+   "strategy_id": "tech_orb",
+   "horizon": "intraday",
+   "instrument": "equity",
+   "timeframe": "1m",
+   "versions": [],
+   "stage": "candidate",
+   "paper": null
+  },
+  {
+   "strategy_id": "tech_pullback",
+   "horizon": "swing",
+   "instrument": "equity",
+   "timeframe": "1d",
+   "versions": [
+    {
+     "version": 1,
+     "status": "candidate",
+     "status_note": "bootstrap: new strategy, not tested yet",
+     "status_at": "2026-12-10T19:13:17.226556+00:00",
+     "params": {
+      "rs_min": "70",
+      "rsi_lo": "40",
+      "rsi_hi": "55",
+      "target_r": "3",
+      "hold": "20"
+     },
+     "backtest_pf": 1.08,
+     "oos_pf": 1.38,
+     "max_dd_pct": 5.4,
+     "gate6": null,
+     "passed_backtest_gates": false
+    }
+   ],
+   "stage": "candidate",
+   "paper": null
+  },
+  {
+   "strategy_id": "tech_52wk_breakout",
+   "horizon": "swing",
+   "instrument": "equity",
+   "timeframe": "1d",
+   "versions": [
+    {
+     "version": 1,
+     "status": "candidate",
+     "status_note": "bootstrap: new strategy, not tested yet",
+     "status_at": "2026-12-10T19:14:36.176631+00:00",
+     "params": {
+      "vol_mult": "1.5",
+      "near_pct": "1",
+      "target_r": "3",
+      "hold": "20"
+     },
+     "backtest_pf": 0.761,
+     "oos_pf": 1.904,
+     "max_dd_pct": 2.85,
+     "gate6": null,
+     "passed_backtest_gates": false
+    }
+   ],
+   "stage": "candidate",
+   "paper": null
+  },
+  {
+   "strategy_id": "tech_trend_hold",
+   "horizon": "long_term",
+   "instrument": "equity",
+   "timeframe": "1d",
+   "versions": [
+    {
+     "version": 1,
+     "status": "backtested",
+     "status_note": "passed backtest gates 2-5",
+     "status_at": "2026-12-10T19:15:05.673553+00:00",
+     "params": {
+      "top_k": "5",
+      "stop_pct": "15",
+      "target_pct": "40",
+      "hold": "120"
+     },
+     "backtest_pf": 3.479,
+     "oos_pf": 2.323,
+     "max_dd_pct": 2.82,
+     "gate6": null,
+     "passed_backtest_gates": true
+    }
+   ],
+   "stage": "backtested",
+   "paper": null
+  }
+ ],
+ "signals_today": 0,
+ "rejected_today": 0,
+ "last_candidate": null,
+ "improvement_log": [
+  {
+   "at": "2026-12-10T19:15:05.673851+00:00",
+   "kind": "strategy_status",
+   "target": "tech_trend_hold v1",
+   "text": "passed backtest gates 2-5",
+   "status": "applied"
+  },
+  {
+   "at": "2026-12-10T19:15:01.017380+00:00",
+   "kind": "strategy_status",
+   "target": "tech_trend_hold v1",
+   "text": "bootstrap version",
+   "status": "applied"
+  },
+  {
+   "at": "2026-12-10T19:14:36.177802+00:00",
+   "kind": "strategy_status",
+   "target": "tech_52wk_breakout v1",
+   "text": "bootstrap version",
+   "status": "applied"
+  },
+  {
+   "at": "2026-12-10T19:13:17.227723+00:00",
+   "kind": "strategy_status",
+   "target": "tech_pullback v1",
+   "text": "bootstrap version",
+   "status": "applied"
+  }
+ ]
+}

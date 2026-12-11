@@ -1,0 +1,359 @@
+{
+ "as_of": "2026-12-10T19:17:52.655800+00:00",
+ "window_days": 30,
+ "items": [
+  {
+   "agent": "news-trader",
+   "name": "News Trader",
+   "agent_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "leader_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "by_horizon": {
+    "intraday": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "swing": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "long_term": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    }
+   },
+   "rank_score": null,
+   "enough_trades": false
+  },
+  {
+   "agent": "fundamental-trader",
+   "name": "Fundamental Trader",
+   "agent_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "leader_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "by_horizon": {
+    "intraday": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "swing": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "long_term": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    }
+   },
+   "rank_score": null,
+   "enough_trades": false
+  },
+  {
+   "agent": "technical-trader",
+   "name": "Technical Trader",
+   "agent_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "leader_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "by_horizon": {
+    "intraday": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "swing": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "long_term": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    }
+   },
+   "rank_score": null,
+   "enough_trades": false
+  },
+  {
+   "agent": "fundtech-trader",
+   "name": "Fundamental + Technical",
+   "agent_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "leader_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "by_horizon": {
+    "intraday": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "swing": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "long_term": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    }
+   },
+   "rank_score": null,
+   "enough_trades": false
+  },
+  {
+   "agent": "option-trader",
+   "name": "Option Trader",
+   "agent_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "leader_book": {
+    "n": 0,
+    "wins": 0,
+    "win_rate": null,
+    "expectancy_r": null,
+    "avg_win_r": null,
+    "avg_loss_r": null,
+    "profit_factor": null,
+    "net_pnl_inr": "0.0000",
+    "max_drawdown_inr": "0.0000",
+    "sample_ok": false,
+    "ci90_low_r": null
+   },
+   "by_horizon": {
+    "intraday": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    },
+    "swing": {
+     "n": 0,
+     "wins": 0,
+     "win_rate": null,
+     "expectancy_r": null,
+     "avg_win_r": null,
+     "avg_loss_r": null,
+     "profit_factor": null,
+     "net_pnl_inr": "0.0000",
+     "max_drawdown_inr": "0.0000",
+     "sample_ok": false,
+     "ci90_low_r": null
+    }
+   },
+   "rank_score": null,
+   "enough_trades": false
+  }
+ ],
+ "note": "Net of charges and slippage; agent book = all risk-passed candidates, leader book = published only. Rank = expectancy R x sqrt(n)."
+}

@@ -4,6 +4,25 @@ import { call, json } from './http'
 import * as S from './schemas'
 
 export const ui = {
+  agents: () => call(S.Agents, '/agents'),
+  agentLeaderboard: (days = 30) => call(S.AgentLeaderboard, `/agents/leaderboard?window_days=${days}`),
+  consensus: () => call(S.Consensus, '/agents/consensus'),
+  agentFactory: () => call(S.Factory, '/agents/factory'),
+  workspace: (id: S.AgentId) => call(S.Workspace, `/agents/${encodeURIComponent(id)}`),
+  skills: () => call(S.Skills, '/skills'),
+  research: () => call(S.Research, '/agents/research/list'),
+  setAgentStatus: (id: S.AgentId, status: 'active' | 'paused', reason: string) =>
+    call(z.record(z.string(), z.unknown()), `/agents/${encodeURIComponent(id)}/status`, {
+      method: 'POST',
+      ...json({ status, reason }),
+    }),
+  promote: (sid: string, version: number, to: 'paper' | 'approved' | 'retired' | 'suspended', note: string) =>
+    call(z.object({ strategy_id: z.string(), version: z.number().int(), status: z.string() }), `/agents/strategies/${encodeURIComponent(sid)}/promotion`, {
+      method: 'POST',
+      ...json({ version, to, note }),
+    }),
+  addResearch: (agent: S.AgentId, text: string) =>
+    call(z.object({ id: z.number().int(), status: z.string() }), '/agents/research', { method: 'POST', ...json({ agent, text }) }),
   system: () => call(S.SystemStatus, '/system/status'),
   marketStatus: () => call(S.MarketStatus, '/market/status'),
   indices: () => call(S.IndexPayload, '/market/indices'),
@@ -29,8 +48,11 @@ export const ui = {
     call(S.AlertRule, '/alerts/rules', { method: 'POST', ...json(body) }),
   deleteAlert: (id: number) => call(z.undefined(), `/alerts/rules/${id}`, { method: 'DELETE' }),
 
-  recs: (style?: S.RecStyle, scope: 'live' | 'all' = 'live', limit = 30) =>
-    call(S.RecList, `/advisor/recommendations?scope=${scope}&limit=${limit}${style ? `&style=${style}` : ''}`),
+  recs: (style?: S.RecStyle, scope: 'live' | 'all' = 'live', limit = 30, agent?: S.AgentId, book: 'leader' | 'agent' | 'all' = 'leader') =>
+    call(
+      S.RecList,
+      `/advisor/recommendations?scope=${scope}&limit=${limit}&book=${book}${style ? `&style=${style}` : ''}${agent ? `&agent=${agent}` : ''}`,
+    ),
   recSummary: () => call(S.RecSummary, '/advisor/recommendations/summary'),
   rec: (id: string) => call(S.RecDetail, `/advisor/recommendations/${encodeURIComponent(id)}`),
   activity: (limit = 20) => call(S.Activity, `/advisor/activity?limit=${limit}`),

@@ -16,6 +16,7 @@ import { ui } from '../lib/endpoints'
 import { useIndexRows, usePaperFunds, useSystem } from '../lib/hooks'
 import type { Tf } from '../lib/schemas'
 import { ago, istHm } from '../lib/time'
+import { AgentLeaderboardCard } from './Agents'
 
 function IndexStrip() {
   const q = useIndexRows('headline')
@@ -458,6 +459,7 @@ export function CommandCenter() {
         <NewsCard />
         <QuickActions />
       </section>
+      <AgentLeaderboardCard compact />
     </div>
   )
 }
