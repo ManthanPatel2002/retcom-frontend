@@ -7,9 +7,10 @@ import { lazy, Suspense } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { EmptyState, Loading, QueryView } from '../components/states'
 import { SectionHead, StatCard } from '../components/widgets'
+import { ValidationBadge } from '../components/ui'
 import { dec, inr } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
-import { ciTxt, pctTxt, rTxt } from '../lib/hub'
+import { ciTxt, pctTxt, reproView, rTxt } from '../lib/hub'
 import type { BacktestReport, HubCard, HubPaper, RecCard, ReportSummary } from '../lib/schemas'
 import { ago, istShort } from '../lib/time'
 
@@ -129,7 +130,7 @@ function PicksTable({ items }: { items: RecCard[] }) {
             <td className="num mono">{r.targets.map((t) => t.price).join(' / ')}</td>
             <td className="num mono">{r.risk_inr ? inr(dec(r.risk_inr), 0) : '–'}</td>
             <td className="small-text" style={{ maxWidth: 320 }}>{r.why}</td>
-            <td>{r.live ? <span className="badge green">live</span> : <span className="badge">{r.status}</span>}</td>
+            <td>{r.live ? <span className="badge green">live</span> : <span className="badge">{r.status}</span>} <ValidationBadge v={r.validation} /></td>
             <td className="faint small-text">{ago(r.created_at)}</td>
           </tr>
         ))}
@@ -199,6 +200,23 @@ function Backtests() {
 }
 
 // ── Strategy detail page ───────────────────────────────────────────────────────────────────────
+function ReproCard({ r }: { r: BacktestReport }) {
+  const v = reproView(r.lineage)
+  return (
+    <section className="card">
+      <SectionHead title="Reproducibility" />
+      <p className="small-text">
+        {v.complete === null ? null : <span className={`badge ${v.complete ? 'green' : 'red'}`}>{v.complete ? 'complete' : 'incomplete'}</span>} {v.headline}
+      </p>
+      {v.points.length > 0 && (
+        <ul className="small-text faint" style={{ margin: 0, paddingLeft: 18 }}>
+          {v.points.map((p) => <li key={p}>{p}</li>)}
+        </ul>
+      )}
+    </section>
+  )
+}
+
 function ReportView({ r }: { r: BacktestReport }) {
   return (
     <>
@@ -224,6 +242,7 @@ function ReportView({ r }: { r: BacktestReport }) {
           </ul>
           <p className="faint small-text">How trades ended: {Object.entries(r.exits).map(([k, v]) => `${k} ${v}`).join(' · ') || '–'}</p>
         </section>
+        <ReproCard r={r} />
         <section className="card">
           <SectionHead title="By year" />
           <div className="table-wrap"><table>

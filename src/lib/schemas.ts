@@ -21,8 +21,24 @@ export const Account = z.object({
 })
 export type Account = z.infer<typeof Account>
 
-export const Funds = z.record(z.string(), z.string())
+// paper-funds.v1 (backend retcom/paper/contracts.py, fixture fixtures/paper_funds.v1.json).
+// Live view: every field; stale view (engine offline): only the ledger cash. A view from before
+// the contract has no schema_version / stale.
+const flag = z.enum(['0', '1'])
+export const Funds = z.object({
+  schema_version: z.literal('paper-funds.v1').optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  cash: num,
+  stale: flag.optional(),
+  margin_used: num.optional(),
+  available: num.optional(),
+  equity: num.optional(),
+  day_pnl: num.optional(),
+  kill_switch: flag.optional(),
+  daily_loss_breached: flag.optional(),
+})
 export type Funds = z.infer<typeof Funds>
+export const FUNDS_FIELDS = Object.keys(Funds.shape)
 
 export const Instrument = z.object({
   token: z.string(),
@@ -218,10 +234,16 @@ export type Watchlist = z.infer<typeof Watchlist>
 
 export const Candle = z.tuple([z.string(), num, num, num, num, z.number(), z.number()])
 
+// contract paper-event.v1: paper engine account events (stock-market sim/events.py; fixture
+// __tests__/fixtures/paper_event.v1.json). The app only uses them as a "refresh" signal, so
+// kind stays an open string: a kind added later still triggers the refresh. schema_version is
+// optional so events published before Milestone D still parse.
+export const PAPER_EVENT_KINDS = ['order', 'fill', 'ledger', 'position', 'gtt', 'alert', 'settlement'] as const
 export const EngineEvent = z.object({
+  schema_version: z.literal('paper-event.v1').optional(),
   kind: z.string(),
   ts: z.string(),
-  account_id: z.string(),
+  account_id: z.string().min(1),
   data: z.record(z.string(), z.unknown()),
 })
 
@@ -299,17 +321,32 @@ export type Movers = z.infer<typeof Movers>
 export const UiEvent = z.record(z.string(), z.unknown())
 export type UiEvent = z.infer<typeof UiEvent>
 
+// contract ui-event.v1: advisor live events on the 'agent' and 'recs' channels (stock-market
+// advisor/notify.py::UiEventV1; fixture __tests__/fixtures/ui_event.v1.json). schema_version is
+// optional so events sent before Milestone C still parse; absent ids are left out, never null.
+export const AdvisorUiEvent = z.object({
+  schema_version: z.literal('ui-event.v1').optional(),
+  at: z.string(),
+  type: z.enum(['run', 'veto', 'rec']),
+  kind: z.string(),
+  text: z.string().optional(),
+  run_id: z.string().optional(),
+  symbol: z.string().optional(),
+  rec_id: z.string().optional(),
+  side: z.enum(['BUY', 'SELL']).optional(),
+  confidence: z.string().optional(),
+})
+export type AdvisorUiEvent = z.infer<typeof AdvisorUiEvent>
+
 export const WsMessage = z.union([
   z.object({ ch: z.literal('quotes'), data: z.record(z.string(), Tick) }),
   z.object({ ch: z.literal('funds'), account_id: z.string(), data: Funds }),
   z.object({ ch: z.literal('account'), data: EngineEvent }),
   z.object({ ch: z.literal('system'), ts: z.string(), data: SystemStatus }),
   z.object({ ch: z.literal('indices'), ts: z.string(), data: z.array(IndexRow) }),
-  z.object({
-    ch: z.enum(['agent', 'recs', 'alerts', 'jobs']),
-    ts: z.string(),
-    data: UiEvent,
-  }),
+  z.object({ ch: z.enum(['agent', 'recs']), ts: z.string(), data: AdvisorUiEvent }),
+  // alerts and jobs are backend-owned payloads (no pinned contract yet: docs/CONTRACTS.md §6)
+  z.object({ ch: z.enum(['alerts', 'jobs']), ts: z.string(), data: UiEvent }),
   z.object({ error: z.string() }),
 ])
 export type WsMessage = z.infer<typeof WsMessage>
@@ -342,6 +379,7 @@ export const RecCard = z.object({
   timeframe: z.string(),
   strategy_id: z.string(),
   strategy_version: z.number(),
+  validation: z.enum(['validated', 'unvalidated']).optional(),
   symbol: z.string(),
   exchange: z.string(),
   segment: z.string(),
@@ -367,6 +405,36 @@ export const RecCard = z.object({
   why: z.string(),
   phase: z.string(),
   currency: z.literal('INR'),
+  // contract rec-card.v1 (backend advisor_api/contracts.py; fixture __tests__/fixtures/rec_card.v1.json).
+  // Optional so an older API still parses; inside the blocks null = "not known for this record".
+  horizon: z.string().nullable().optional(),
+  decision_id: z.string().nullable().optional(),
+  schema_version: z.literal('rec-card.v1').optional(),
+  record_schema_version: z.string().nullable().optional(),
+  instrument_id: z.string().nullable().optional(),
+  lifecycle: z.object({ status: z.string().nullable(), validation: z.enum(['validated', 'unvalidated']) }).optional(),
+  risk: z.object({ verdict: z.enum(['approved', 'reduced']).nullable(), reasons: z.array(z.string()) }).optional(),
+  provenance: z
+    .object({
+      pipeline: z.enum(['leader', 'agent', 'direct']).nullable(),
+      source: z.string().nullable(),
+      correlation_id: z.string().nullable(),
+      decision_id: z.string().nullable(),
+      data_as_of: z.string().nullable(),
+      sim_version: z.string().nullable(),
+      rules_version: z.string().nullable(),
+    })
+    .optional(),
+  // the regime snapshot the record was judged on (Milestone C); null before C
+  regime_snapshot: z
+    .object({
+      snapshot_id: z.string(),
+      source: z.enum(['same_run', 'other_run']),
+      as_of: z.string(),
+      age_s: z.number().int().nonnegative(),
+    })
+    .nullable()
+    .optional(),
 })
 export type RecCard = z.infer<typeof RecCard>
 
@@ -912,6 +980,33 @@ export const BtWindow = z.object({
   oos_trades: z.number().int(),
   oos_expectancy_r: ratio,
 })
+export const BtLineage = z.object({
+  reproducibility: z.object({
+    complete: z.boolean(),
+    missing: z.array(z.string()),
+    caveats: z.array(z.string()),
+  }),
+  universe: z
+    .object({
+      source: z.string().optional(),
+      survivorship_biased: z.boolean(),
+      point_in_time: z
+        .object({ days: z.number().int(), days_point_in_time: z.number().int(), days_static_fallback: z.number().int(), sha256: z.string() })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
+  bars: z.object({ snapshot: z.object({ id: z.string() }).nullable().optional() }).optional(),
+  execution: z
+    .object({
+      volume_cap: z.object({ max_participation: num, on_short: z.string(), missing_volume: z.string() }).nullable(),
+      position_value: numOrNull,
+      liquidity_events: z.record(z.string(), z.number().int()),
+    })
+    .optional(),
+})
+export type BtLineage = z.infer<typeof BtLineage>
 export const BacktestReport = z.object({
   trades: z.number().int(),
   synthetic: z.boolean(),
@@ -937,6 +1032,10 @@ export const BacktestReport = z.object({
     .optional(),
   coverage: z.record(z.string(), z.unknown()).optional(),
   recent_trades: z.array(BtTrade).optional(),
+  // backtest-lineage.v2 (stock-market strategies/evaluate.py): only the parts the hub shows.
+  // Older reports have no lineage; Milestone E adds the snapshot, point-in-time universe and
+  // execution blocks (all optional here).
+  lineage: BtLineage.optional(),
 })
 export type BacktestReport = z.infer<typeof BacktestReport>
 const WithReport = ReportSummary.extend({ report: BacktestReport })

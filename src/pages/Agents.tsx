@@ -27,8 +27,10 @@ const STAGE_TONE: Record<string, string> = {
   suspended: 'red',
   retired: '',
 }
+// 'paper' is the unvalidated stage: it has not passed the promotion gates (M1 lifecycle policy)
+const STAGE_TEXT: Record<string, string> = { paper: 'paper · unvalidated' }
 function Stage({ s }: { s: string | null }) {
-  return <span className={`badge ${STAGE_TONE[s ?? ''] ?? ''}`}>{s ? label(s) : 'none'}</span>
+  return <span className={`badge ${STAGE_TONE[s ?? ''] ?? ''}`}>{s ? (STAGE_TEXT[s] ?? label(s)) : 'none'}</span>
 }
 
 function Dot({ color }: { color: string }) {
@@ -248,7 +250,7 @@ function PromoteButtons({ sid, v, status }: { sid: string; v: number; status: st
   })
   const moves: { to: 'paper' | 'approved' | 'retired'; text: string }[] = []
   if (status === 'backtested') moves.push({ to: 'paper', text: 'Start paper' })
-  if (status === 'paper') moves.push({ to: 'approved', text: 'Approve (Gate 6)' })
+  if (status === 'paper') moves.push({ to: 'approved', text: 'Approve (needs backtest gates + Gate 6)' })
   if (status !== 'retired') moves.push({ to: 'retired', text: 'Retire' })
   return (
     <span className="row" style={{ gap: 4 }}>
@@ -574,7 +576,7 @@ export function Architecture() {
       <div className="card small-text">
         <SectionHead title="Strategy lifecycle" />
         <p style={{ margin: 0 }}>
-          <Stage s="candidate" /> → backtest gates 2–5 → <Stage s="backtested" /> → you start paper → <Stage s="paper" /> → Gate 6 + your approval → <Stage s="approved" />.
+          <Stage s="candidate" /> → backtest gates 2–5 → <Stage s="backtested" /> → you start paper → <Stage s="paper" /> → backtest gates + Gate 6 + your approval → <Stage s="approved" />. New templates start at paper · unvalidated; only approved results count as validated.
           Drift moves a version to <Stage s="suspended" /> and restores the previous approved one. Nothing changes silently: every move is in the change log.
         </p>
         <p className="faint" style={{ marginBottom: 0 }}>Agents: {AGENT_IDS.map(short).join(' · ')}. Future models or data APIs plug in as another voter with its own weight and paper book.</p>

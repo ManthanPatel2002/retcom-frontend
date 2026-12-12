@@ -74,7 +74,7 @@ function NewRule() {
 }
 
 function engineText(kind: string, data: Record<string, string>): string {
-  if (data.type === 'daily_loss_limit') return `Daily loss limit hit (equity ₹${data.equity ?? '?'}): new orders blocked today.`
+  if (data.type === 'daily_loss_limit') return `Daily loss limit hit (loss ₹${data.loss ?? '?'} incl. open MTM and charges): new entries blocked today${data.cancelled ? ', pending entries cancelled' : ''}. Exits still work; nothing was squared off.`
   if (data.type === 'rms_squareoff') return `Risk square-off: positions closed (loss ₹${data.loss ?? '?'}).`
   return `${kind}: ${Object.entries(data).map(([k, x]) => `${k}=${x}`).join(', ')}`
 }
