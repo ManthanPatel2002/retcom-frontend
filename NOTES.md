@@ -19,6 +19,9 @@
   agent/recs WebSocket channels, with a contract test on the stock-market golden fixture; RecCard `regime_snapshot`;
   provenance line shows the regime age and "(from another run)". 38 tests, tsc, oxlint, build pass. Not checked
   visually in a browser.
+- 2026-12-12 (Milestone D, branch feat/milestone-d-historical-integrity): EngineEvent zod gains optional
+  `schema_version: 'paper-event.v1'` and PAPER_EVENT_KINDS; contract test on the mirrored stock-market fixture
+  (paper_event.v1.json). 41 tests, tsc, oxlint, build pass.
 ## Next
-- Milestones M1/B/C: integration review, then merge (user decision); visual check of the provenance line.
+- Milestones M1/B/C/D: merge (user decision); visual check of the provenance line.
 - Mobile (Expo) later.

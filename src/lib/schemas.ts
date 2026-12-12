@@ -218,10 +218,16 @@ export type Watchlist = z.infer<typeof Watchlist>
 
 export const Candle = z.tuple([z.string(), num, num, num, num, z.number(), z.number()])
 
+// contract paper-event.v1: paper engine account events (stock-market sim/events.py; fixture
+// __tests__/fixtures/paper_event.v1.json). The app only uses them as a "refresh" signal, so
+// kind stays an open string: a kind added later still triggers the refresh. schema_version is
+// optional so events published before Milestone D still parse.
+export const PAPER_EVENT_KINDS = ['order', 'fill', 'ledger', 'position', 'gtt', 'alert', 'settlement'] as const
 export const EngineEvent = z.object({
+  schema_version: z.literal('paper-event.v1').optional(),
   kind: z.string(),
   ts: z.string(),
-  account_id: z.string(),
+  account_id: z.string().min(1),
   data: z.record(z.string(), z.unknown()),
 })
 
