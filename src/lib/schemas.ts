@@ -342,6 +342,7 @@ export const RecCard = z.object({
   timeframe: z.string(),
   strategy_id: z.string(),
   strategy_version: z.number(),
+  validation: z.enum(['validated', 'unvalidated']).optional(),
   symbol: z.string(),
   exchange: z.string(),
   segment: z.string(),

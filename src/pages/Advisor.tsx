@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { AsOf, ComingLater, EmptyState, ErrorState, QueryView } from '../components/states'
 import { ConfidenceBar, Meter, SectionHead, SideBadge } from '../components/widgets'
+import { ValidationBadge } from '../components/ui'
 import { useLiveEvents } from '../ctx/live'
 import { useSession } from '../ctx/session'
 import { useTicket } from '../ctx/ticket'
@@ -49,6 +50,7 @@ function Card({ r, on, onPick }: { r: RecCard; on: boolean; onPick: () => void }
           <div className="row">
             <strong className="mono">{r.symbol}</strong>
             <SideBadge side={r.side} />
+            <ValidationBadge v={r.validation} />
             {!r.live && <span className="badge">{r.status}</span>}
           </div>
           <div className="small-text faint">

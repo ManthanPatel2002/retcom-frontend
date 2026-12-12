@@ -10,5 +10,7 @@
 - 2026-12-06: Strategy Lab: Clone / + New (swing params form), proposal backtest card with gate verdicts,
   Accept → paper test / Reject / Run backtest (admin).
 - 2026-12-11 (branch feat/multi-agent): pages `/agents`, `/agents/:id`, `/skills`, `/factory`, `/architecture` (pages/Agents.tsx), agent + book filter on Advisor, agent leaderboard on Command Center, zod contract test from real backend outputs. tsc, oxlint, 26 tests, build pass. Not checked visually in a browser yet.
+- 2026-12-12 (M1, branch feat/m1-baseline, uncommitted): ValidationBadge ("Paper · unvalidated" / "Validated") on advisor
+  and paper-hub picks; Agents page labels paper as unvalidated; daily-loss alert text explains the new response. 27 tests pass.
 ## Next
 - Mobile (Expo) later.

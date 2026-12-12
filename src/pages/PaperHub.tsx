@@ -7,6 +7,7 @@ import { lazy, Suspense } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { EmptyState, Loading, QueryView } from '../components/states'
 import { SectionHead, StatCard } from '../components/widgets'
+import { ValidationBadge } from '../components/ui'
 import { dec, inr } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { ciTxt, pctTxt, rTxt } from '../lib/hub'
@@ -129,7 +130,7 @@ function PicksTable({ items }: { items: RecCard[] }) {
             <td className="num mono">{r.targets.map((t) => t.price).join(' / ')}</td>
             <td className="num mono">{r.risk_inr ? inr(dec(r.risk_inr), 0) : '–'}</td>
             <td className="small-text" style={{ maxWidth: 320 }}>{r.why}</td>
-            <td>{r.live ? <span className="badge green">live</span> : <span className="badge">{r.status}</span>}</td>
+            <td>{r.live ? <span className="badge green">live</span> : <span className="badge">{r.status}</span>} <ValidationBadge v={r.validation} /></td>
             <td className="faint small-text">{ago(r.created_at)}</td>
           </tr>
         ))}

@@ -49,6 +49,13 @@ export function StatusBadge({ s }: { s: string }) {
   return <span className={`badge ${kind}`}>{s.replace('_', ' ')}</span>
 }
 
+/** Results of strategies that have not passed the promotion gates are never shown as validated. */
+export function ValidationBadge({ v }: { v: 'validated' | 'unvalidated' | undefined }) {
+  return v === 'validated'
+    ? <span className="badge green" title="Strategy version passed the backtest gates and Gate 6, then was approved">Validated</span>
+    : <span className="badge warn" title="Strategy version has not passed the promotion gates. Paper data only: not evidence of an edge.">Paper · unvalidated</span>
+}
+
 export function Symbol({ token }: { token: string }) {
   const q = useInstrument(token)
   return <span title={token}>{q.data?.symbol ?? token}</span>
