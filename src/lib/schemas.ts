@@ -21,8 +21,24 @@ export const Account = z.object({
 })
 export type Account = z.infer<typeof Account>
 
-export const Funds = z.record(z.string(), z.string())
+// paper-funds.v1 (backend retcom/paper/contracts.py, fixture fixtures/paper_funds.v1.json).
+// Live view: every field; stale view (engine offline): only the ledger cash. A view from before
+// the contract has no schema_version / stale.
+const flag = z.enum(['0', '1'])
+export const Funds = z.object({
+  schema_version: z.literal('paper-funds.v1').optional(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  cash: num,
+  stale: flag.optional(),
+  margin_used: num.optional(),
+  available: num.optional(),
+  equity: num.optional(),
+  day_pnl: num.optional(),
+  kill_switch: flag.optional(),
+  daily_loss_breached: flag.optional(),
+})
 export type Funds = z.infer<typeof Funds>
+export const FUNDS_FIELDS = Object.keys(Funds.shape)
 
 export const Instrument = z.object({
   token: z.string(),
@@ -964,6 +980,33 @@ export const BtWindow = z.object({
   oos_trades: z.number().int(),
   oos_expectancy_r: ratio,
 })
+export const BtLineage = z.object({
+  reproducibility: z.object({
+    complete: z.boolean(),
+    missing: z.array(z.string()),
+    caveats: z.array(z.string()),
+  }),
+  universe: z
+    .object({
+      source: z.string().optional(),
+      survivorship_biased: z.boolean(),
+      point_in_time: z
+        .object({ days: z.number().int(), days_point_in_time: z.number().int(), days_static_fallback: z.number().int(), sha256: z.string() })
+        .nullable()
+        .optional(),
+    })
+    .nullable()
+    .optional(),
+  bars: z.object({ snapshot: z.object({ id: z.string() }).nullable().optional() }).optional(),
+  execution: z
+    .object({
+      volume_cap: z.object({ max_participation: num, on_short: z.string(), missing_volume: z.string() }).nullable(),
+      position_value: numOrNull,
+      liquidity_events: z.record(z.string(), z.number().int()),
+    })
+    .optional(),
+})
+export type BtLineage = z.infer<typeof BtLineage>
 export const BacktestReport = z.object({
   trades: z.number().int(),
   synthetic: z.boolean(),
@@ -989,6 +1032,10 @@ export const BacktestReport = z.object({
     .optional(),
   coverage: z.record(z.string(), z.unknown()).optional(),
   recent_trades: z.array(BtTrade).optional(),
+  // backtest-lineage.v2 (stock-market strategies/evaluate.py): only the parts the hub shows.
+  // Older reports have no lineage; Milestone E adds the snapshot, point-in-time universe and
+  // execution blocks (all optional here).
+  lineage: BtLineage.optional(),
 })
 export type BacktestReport = z.infer<typeof BacktestReport>
 const WithReport = ReportSummary.extend({ report: BacktestReport })

@@ -257,7 +257,10 @@ function Desk({ accountId, capital }: { accountId: string; capital: string }) {
   const month = useQuery({ queryKey: ['journal', accountId, 30, v], queryFn: () => ui.journal(accountId, 30), refetchInterval: 60_000 })
   const lb = useQuery({ queryKey: ['leaderboard', 'desk'], queryFn: ui.leaderboard })
   const f = funds.data
-  const val = (k: string) => (f?.[k] ? inr(f[k]) : '—')
+  const val = (k: 'equity' | 'available') => {
+    const v = f?.[k]
+    return v ? inr(v) : '—'
+  }
   return (
     <>
       <section className="g-4">

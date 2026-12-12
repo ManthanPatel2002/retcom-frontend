@@ -22,6 +22,11 @@
 - 2026-12-12 (Milestone D, branch feat/milestone-d-historical-integrity): EngineEvent zod gains optional
   `schema_version: 'paper-event.v1'` and PAPER_EVENT_KINDS; contract test on the mirrored stock-market fixture
   (paper_event.v1.json). 41 tests, tsc, oxlint, build pass.
+- 2026-12-12 (Milestone E, branch feat/milestone-e-platform-completion): Funds zod is now paper-funds.v1 (object, was a
+  free string map; contract test on the mirrored fixture); BacktestReport gains an optional BtLineage subset and
+  PaperHub shows a Reproducibility card (lib/hub.reproView). 46 tests, tsc, oxlint, build pass, npm audit 0. Not
+  checked visually in a browser.
 ## Next
+- Milestone E: visual check of the Reproducibility card on a real backtest report.
 - Milestones M1/B/C/D: merge (user decision); visual check of the provenance line.
 - Mobile (Expo) later.
