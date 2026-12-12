@@ -17,6 +17,7 @@ import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
 import { AGENT_IDS, AgentId, type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
+import { provenanceText } from '../lib/provenance'
 import { ago, istHm, istShort } from '../lib/time'
 
 const STYLE_ORDER: RecStyle[] = ['intraday', 'swing', 'long_term', 'options']
@@ -329,6 +330,7 @@ function Detail({ id }: { id: string }) {
               </div>
               {showSimilar && <SimilarSetups strategy={d.strategy_id} />}
               {d.knowledge_used.length > 0 && <div className="faint small-text">Knowledge used: {d.knowledge_used.join(', ')}</div>}
+              <div className="faint small-text">{provenanceText(d)}</div>
             </div>
           )}
         </QueryView>

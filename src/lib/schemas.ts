@@ -368,6 +368,26 @@ export const RecCard = z.object({
   why: z.string(),
   phase: z.string(),
   currency: z.literal('INR'),
+  // contract rec-card.v1 (backend advisor_api/contracts.py; fixture __tests__/fixtures/rec_card.v1.json).
+  // Optional so an older API still parses; inside the blocks null = "not known for this record".
+  horizon: z.string().nullable().optional(),
+  decision_id: z.string().nullable().optional(),
+  schema_version: z.literal('rec-card.v1').optional(),
+  record_schema_version: z.string().nullable().optional(),
+  instrument_id: z.string().nullable().optional(),
+  lifecycle: z.object({ status: z.string().nullable(), validation: z.enum(['validated', 'unvalidated']) }).optional(),
+  risk: z.object({ verdict: z.enum(['approved', 'reduced']).nullable(), reasons: z.array(z.string()) }).optional(),
+  provenance: z
+    .object({
+      pipeline: z.enum(['leader', 'agent', 'direct']).nullable(),
+      source: z.string().nullable(),
+      correlation_id: z.string().nullable(),
+      decision_id: z.string().nullable(),
+      data_as_of: z.string().nullable(),
+      sim_version: z.string().nullable(),
+      rules_version: z.string().nullable(),
+    })
+    .optional(),
 })
 export type RecCard = z.infer<typeof RecCard>
 

@@ -12,5 +12,9 @@
 - 2026-12-11 (branch feat/multi-agent): pages `/agents`, `/agents/:id`, `/skills`, `/factory`, `/architecture` (pages/Agents.tsx), agent + book filter on Advisor, agent leaderboard on Command Center, zod contract test from real backend outputs. tsc, oxlint, 26 tests, build pass. Not checked visually in a browser yet.
 - 2026-12-12 (M1, branch feat/m1-baseline, uncommitted): ValidationBadge ("Paper · unvalidated" / "Validated") on advisor
   and paper-hub picks; Agents page labels paper as unvalidated; daily-loss alert text explains the new response. 27 tests pass.
+- 2026-12-12 (Milestone B, branch feat/milestone-b-core-integrity, uncommitted): RecCard zod schema has the rec-card.v1 fields
+  (optional, nullable inside); contract test against the backend golden fixture; detail panel shows a provenance line
+  (source, book, data age, run). 33 tests, tsc, oxlint, build pass. Not checked visually in a browser.
 ## Next
+- Milestone B: review, then commit (not yet authorised); visual check of the provenance line.
 - Mobile (Expo) later.
