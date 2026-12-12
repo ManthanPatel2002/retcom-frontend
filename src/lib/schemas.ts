@@ -299,17 +299,32 @@ export type Movers = z.infer<typeof Movers>
 export const UiEvent = z.record(z.string(), z.unknown())
 export type UiEvent = z.infer<typeof UiEvent>
 
+// contract ui-event.v1: advisor live events on the 'agent' and 'recs' channels (stock-market
+// advisor/notify.py::UiEventV1; fixture __tests__/fixtures/ui_event.v1.json). schema_version is
+// optional so events sent before Milestone C still parse; absent ids are left out, never null.
+export const AdvisorUiEvent = z.object({
+  schema_version: z.literal('ui-event.v1').optional(),
+  at: z.string(),
+  type: z.enum(['run', 'veto', 'rec']),
+  kind: z.string(),
+  text: z.string().optional(),
+  run_id: z.string().optional(),
+  symbol: z.string().optional(),
+  rec_id: z.string().optional(),
+  side: z.enum(['BUY', 'SELL']).optional(),
+  confidence: z.string().optional(),
+})
+export type AdvisorUiEvent = z.infer<typeof AdvisorUiEvent>
+
 export const WsMessage = z.union([
   z.object({ ch: z.literal('quotes'), data: z.record(z.string(), Tick) }),
   z.object({ ch: z.literal('funds'), account_id: z.string(), data: Funds }),
   z.object({ ch: z.literal('account'), data: EngineEvent }),
   z.object({ ch: z.literal('system'), ts: z.string(), data: SystemStatus }),
   z.object({ ch: z.literal('indices'), ts: z.string(), data: z.array(IndexRow) }),
-  z.object({
-    ch: z.enum(['agent', 'recs', 'alerts', 'jobs']),
-    ts: z.string(),
-    data: UiEvent,
-  }),
+  z.object({ ch: z.enum(['agent', 'recs']), ts: z.string(), data: AdvisorUiEvent }),
+  // alerts and jobs are backend-owned payloads (no pinned contract yet: docs/CONTRACTS.md §6)
+  z.object({ ch: z.enum(['alerts', 'jobs']), ts: z.string(), data: UiEvent }),
   z.object({ error: z.string() }),
 ])
 export type WsMessage = z.infer<typeof WsMessage>
@@ -387,6 +402,16 @@ export const RecCard = z.object({
       sim_version: z.string().nullable(),
       rules_version: z.string().nullable(),
     })
+    .optional(),
+  // the regime snapshot the record was judged on (Milestone C); null before C
+  regime_snapshot: z
+    .object({
+      snapshot_id: z.string(),
+      source: z.enum(['same_run', 'other_run']),
+      as_of: z.string(),
+      age_s: z.number().int().nonnegative(),
+    })
+    .nullable()
     .optional(),
 })
 export type RecCard = z.infer<typeof RecCard>

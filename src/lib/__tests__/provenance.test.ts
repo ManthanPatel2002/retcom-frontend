@@ -12,6 +12,15 @@ describe('provenanceText', () => {
     expect(t).toContain('leader book')
     expect(t).toContain('run run-0001')
     expect(t).toMatch(/market data .*2/)
+    expect(t).toMatch(/regime .*2/)
+    expect(t).not.toContain('another run')
+  })
+
+  it('names a regime borrowed from another run', () => {
+    const card = RecCard.parse(fixture)
+    const g = card.regime_snapshot
+    const other = { ...card, regime_snapshot: g ? { ...g, source: 'other_run' as const } : null }
+    expect(provenanceText(other, Date.parse('2026-12-07T16:00:00Z'))).toContain('from another run')
   })
 
   it('says so when a record has no provenance', () => {
