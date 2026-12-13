@@ -12,6 +12,7 @@ import { useSession } from '../ctx/session'
 import { useTicket } from '../ctx/ticket'
 import { errText, useToast } from '../ctx/toast'
 import { useAdvisorVersion, useRecSummary } from '../lib/advisor-hooks'
+import { AdvisorChat } from '../features/advisorChat/AdvisorChat'
 import { ask } from '../lib/ask'
 import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
@@ -476,7 +477,7 @@ export function Advisor() {
             )}
           </QueryView>
         </div>
-        {current ? <Detail id={current} /> : <AskBox rec={null} />}
+        {current ? <Detail id={current} /> : <AdvisorChat compact />}
       </section>
     </div>
   )
