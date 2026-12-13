@@ -26,6 +26,12 @@
   free string map; contract test on the mirrored fixture); BacktestReport gains an optional BtLineage subset and
   PaperHub shows a Reproducibility card (lib/hub.reproView). 46 tests, tsc, oxlint, build pass, npm audit 0. Not
   checked visually in a browser.
+- 2026-12-13: Advisor chat M10: `src/features/advisorChat/` — zod `advisor-event.v1` (fixture mirrored from backend),
+  SSE client (`parseFrames`, `streamChat`), pure turn reducer (statuses never regress; stop/error → cancelled, never done;
+  final text authoritative), chat UI (conversation list, thread, composer with Stop, agent run list, verdict badge,
+  trade-plan card with R:R bar, data cards, sources with stale badges, stale-price banner, partial-result notice,
+  local error boundary, preferences "Forget", feedback). Route `/chat` + nav item; the Advisor page's empty
+  detail spot shows the compact chat (AskBox stays for a selected recommendation). 12 tests.
 ## Next
 - Milestone E: visual check of the Reproducibility card on a real backtest report.
 - Milestones M1/B/C/D: merge (user decision); visual check of the provenance line.

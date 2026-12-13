@@ -21,6 +21,7 @@ interface NavItem {
 const PRIMARY: NavItem[] = [
   { to: '/', label: 'Command Center', icon: 'grid' },
   { to: '/advisor', label: 'AI Advisor', icon: 'spark', badge: true },
+  { to: '/chat', label: 'Advisor Chat', icon: 'spark' },
   { to: '/agents', label: 'AI Agents', icon: 'grid' },
   { to: '/factory', label: 'Strategy Factory', icon: 'bars' },
   { to: '/explore', label: 'Market Explorer', icon: 'compass' },
