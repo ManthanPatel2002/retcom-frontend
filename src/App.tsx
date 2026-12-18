@@ -17,6 +17,9 @@ const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.A
 const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
 const PaperHub = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.PaperHub })))
 const StrategyDetail = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.StrategyDetail })))
+const ScannerPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.ScannerPage })))
+const ProvidersPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.ProvidersPage })))
+const SystemPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.SystemPage })))
 const Explore = lazy(() => import('./pages/Market').then((m) => ({ default: m.Explore })))
 const Screener = lazy(() => import('./pages/Market').then((m) => ({ default: m.Screener })))
 const WatchlistPage = lazy(() => import('./pages/Market').then((m) => ({ default: m.WatchlistPage })))
@@ -71,6 +74,9 @@ function Routed() {
                 <Route path="/analytics" element={<Lazy><Analytics /></Lazy>} />
                 <Route path="/news" element={<Lazy><News /></Lazy>} />
                 <Route path="/alerts" element={<Lazy><AlertsPage /></Lazy>} />
+                <Route path="/scanner" element={<Lazy><ScannerPage /></Lazy>} />
+                <Route path="/providers" element={<Lazy><ProvidersPage /></Lazy>} />
+                <Route path="/system" element={<Lazy><SystemPage /></Lazy>} />
                 <Route path="/settings" element={<Lazy><SettingsPage /></Lazy>} />
                 <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
                 <Route path="*" element={<Navigate to="/" replace />} />

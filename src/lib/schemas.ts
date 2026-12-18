@@ -938,6 +938,163 @@ export const OpportunityEvent = z.strictObject({
 })
 export type OpportunityEvent = z.infer<typeof OpportunityEvent>
 
+// market-intelligence pages: /api/v1/scanner, /providers, /coverage, /system, /advisor/calibration
+const iso = z.string()
+const counts = z.record(z.string(), z.number().int())
+export const Opportunity = z.object({
+  id: z.string(),
+  strategy_id: z.string(),
+  strategy_version: z.number().int(),
+  agent: z.string(),
+  style: z.string(),
+  symbol: z.string(),
+  side: z.enum(['buy', 'sell']),
+  state: OppState,
+  setup_day: iso,
+  last_seen_day: iso,
+  trigger: z.string().nullable(),
+  trigger_level: numOrNull,
+  entry: numOrNull,
+  stop: numOrNull,
+  targets: z.array(z.object({ price: num, pct_qty: z.number().int() })),
+  valid_until: iso.nullable(),
+  reasons: z.array(z.string()),
+  rec_id: z.string().nullable(),
+  updated_at: iso,
+  closed_at: iso.nullable(),
+})
+export type Opportunity = z.infer<typeof Opportunity>
+export const Opportunities = z.object({ total: z.number().int(), items: z.array(Opportunity), active_by_state: counts })
+export const OpportunityDetail = Opportunity.extend({
+  events: z.array(z.object({ at: iso, from: OppState.nullable(), to: OppState, reason: z.string() })),
+})
+export const ScanRuns = z.object({
+  available: z.boolean(),
+  items: z.array(z.object({
+    id: z.number().int(), mode: z.string(), strategy_id: z.string(), strategy_version: z.number().int().nullable(),
+    bar_day: iso.nullable(), started_at: iso, finished_at: iso.nullable(), status: z.string(),
+    symbols: z.number().int(), forming: z.number().int(), confirmed: z.number().int(), note: z.string(),
+  })),
+})
+export const UniverseSnapshot = z.object({
+  day: iso.nullable(), by_reason: counts, included: z.number().int(), fno_included: z.number().int(),
+})
+
+export const Provider = z.object({
+  name: z.string(),
+  title: z.string(),
+  kind: z.string(),
+  transport: z.string(),
+  endpoint: z.string().nullable(),
+  enabled: z.boolean(),
+  verification: z.string(),
+  state: z.string(),
+  priority: z.number().int(),
+  categories: z.array(z.string()),
+  freshness: z.record(z.string(), z.string()),
+  history: z.record(z.string(), z.unknown()),
+  coverage: z.string(),
+  rate_limit: z.record(z.string(), z.number()),
+  daily_quota: z.number().int().nullable(),
+  cache_ttl: z.record(z.string(), z.number()),
+  store_policy: z.string(),
+  licence: z.string(),
+  terms: z.string(),
+  terms_url: z.string().nullable(),
+  tools_allowed: z.array(z.string()),
+  schema_pinned: z.boolean(),
+  health: z.object({
+    successes: z.number().int(), failures: z.number().int(), reliability: num, latency_ms: numOrNull,
+    breaker: z.string(), last_success_at: iso.nullable(), last_failure_at: iso.nullable(),
+    last_error_code: z.string().nullable(), quota_used: z.number().int().nullable(),
+    schema_drift: z.boolean(), updated_at: iso.nullable(),
+  }).nullable(),
+})
+export type Provider = z.infer<typeof Provider>
+export const Providers = z.object({
+  providers: z.array(Provider),
+  status_available: z.boolean(),
+  calendar: z.object({
+    years: z.array(z.number().int()), verified_years: z.array(z.number().int()), consistent: z.boolean(),
+    only_in_sim: z.array(iso), only_in_advisor: z.array(iso),
+  }),
+  generated_at: iso,
+})
+export const CoverageSummary = z.object({
+  available: z.boolean(),
+  categories: z.record(z.string(), z.object({
+    symbols: z.number().int(), by_status: counts, at_least_5y: z.number().int(),
+    refreshed_at: iso.nullable(), newest: iso.nullable(),
+  })),
+})
+export const CoverageCategory = z.enum(['bars_1d', 'bars_1m', 'fundamentals', 'option_chain'])
+export type CoverageCategory = z.infer<typeof CoverageCategory>
+export const CoverageStatus = z.enum(['ok', 'partial', 'stale', 'missing'])
+export const CoverageSymbols = z.object({
+  total: z.number().int(),
+  items: z.array(z.object({
+    symbol: z.string(), category: z.string(), source: z.string(), exchange: z.string(),
+    first_date: iso.nullable(), last_date: iso.nullable(), rows: z.number().int(),
+    expected: z.number().int().nullable(), gaps: z.number().int().nullable(), years: numOrNull,
+    status: z.string(), refreshed_at: iso,
+  })),
+})
+
+const Section = z.object({ available: z.boolean() }).passthrough()
+export const SystemHealth = z.object({
+  generated_at: iso,
+  trading_mode: z.literal('paper'),
+  host: z.object({
+    available: z.boolean(), load1: z.number().optional(), cpus: z.number().int().optional(),
+    load_per_cpu: z.number().optional(), mem_total_mb: z.number().int().optional(), mem_available_mb: z.number().int().optional(),
+  }),
+  queue: Section.extend({ depth: z.record(z.string(), counts).optional(), failed_24h: z.number().int().optional() }),
+  workers: Section.extend({
+    alive: z.number().int().optional(),
+    items: z.array(z.object({
+      name: z.string(), state: z.string(), running: z.number().int(), note: z.string(),
+      heartbeat_at: iso.nullable(), started_at: iso.nullable(), alive: z.boolean(),
+    })).optional(),
+  }),
+  scanner: Section.extend({
+    last_run: z.object({ strategy_id: z.string(), status: z.string(), bar_day: iso.nullable(), started_at: iso.nullable(), note: z.string() }).nullable().optional(),
+    active_opportunities: z.number().int().optional(),
+  }),
+  backtests: Section.extend({
+    running: z.number().int().optional(),
+    last: z.object({ status: z.string(), finished_at: iso.nullable() }).nullable().optional(),
+  }),
+  providers: Section.extend({ by_state: counts.optional() }),
+  coverage: Section.extend({ by_status: counts.optional(), refreshed_at: iso.nullable().optional() }),
+})
+export type SystemHealth = z.infer<typeof SystemHealth>
+export const JobStatus = z.enum(['queued', 'running', 'paused', 'done', 'failed', 'cancelled'])
+export type JobStatus = z.infer<typeof JobStatus>
+export const Job = z.object({
+  id: z.number().int(), kind: z.string(), klass: z.string(), priority: z.number().int(), status: JobStatus,
+  progress: z.number().int(), progress_note: z.string(), attempts: z.number().int(), max_attempts: z.number().int(),
+  payload: z.record(z.string(), z.unknown()), result: z.record(z.string(), z.unknown()), error: z.string().nullable(),
+  requested_by: z.string(), cancel_requested: z.boolean(), created_at: iso.nullable(), run_after: iso.nullable(),
+  started_at: iso.nullable(), finished_at: iso.nullable(),
+})
+export type Job = z.infer<typeof Job>
+export const Jobs = z.object({ available: z.boolean(), items: z.array(Job) })
+
+export const CalibrationBand = z.object({
+  band: z.enum(['low', 'medium', 'high']), n: z.number().int(), wins: z.number().int(),
+  status: z.enum(['calibrated', 'uncalibrated']), win_rate: numOrNull, ci_low: numOrNull, ci_high: numOrNull,
+  mean_score: numOrNull,
+})
+export const Calibration = z.object({
+  available: z.boolean(),
+  min_n: z.number().int(),
+  items: z.array(z.object({
+    scope: z.string(), created_at: iso, source: z.string(), n: z.number().int(), wins: z.number().int(),
+    status: z.enum(['calibrated', 'uncalibrated']), bands: z.array(CalibrationBand), note: z.string(),
+  })),
+})
+export type Calibration = z.infer<typeof Calibration>
+
 // in-app inbox (/api/v1/notifications)
 export const NotificationKind = z.enum(['opportunity', 'risk', 'provider', 'job'])
 export type NotificationKind = z.infer<typeof NotificationKind>

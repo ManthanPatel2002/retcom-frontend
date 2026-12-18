@@ -231,6 +231,45 @@ export function AgentCommand() {
       </QueryView>
       <ConsensusBoard />
       <AgentLeaderboardCard />
+      <CalibrationCard />
+    </div>
+  )
+}
+
+// Confidence calibration from closed paper trades (weekly job). A band shows a rate only with
+// enough trades; the score itself ranks ideas and is never a probability of profit.
+function CalibrationCard() {
+  const q = useQuery({ queryKey: ['calibration'], queryFn: ui.calibration, refetchInterval: 600_000 })
+  const scopeName = (s: string) => (s === 'all' ? 'All agents' : s.replace(/^agent:/, '').replace(/^strategy:/, 'strategy '))
+  return (
+    <div className="card">
+      <SectionHead title="Confidence calibration" right={<span className="small-text faint">closed paper trades only{q.data ? ` · rate shown from ${q.data.min_n} trades per band` : ''}</span>} />
+      <QueryView q={q} isEmpty={(d) => d.items.length === 0} empty={<EmptyState title={q.data?.available === false ? 'Calibration table not migrated' : 'No calibration report yet'}>The weekly calibration job compares confidence bands with closed paper results. Until enough trades close, every band reads "uncalibrated".</EmptyState>}>
+        {(d) => (
+          <table>
+            <thead><tr><th>Scope</th><th>Trades</th>{(['low', 'medium', 'high'] as const).map((b) => <th key={b}>{b} band</th>)}<th>As of</th></tr></thead>
+            <tbody>
+              {d.items.filter((r) => !r.scope.startsWith('strategy:')).map((r) => (
+                <tr key={r.scope}>
+                  <td>{scopeName(r.scope)}</td>
+                  <td className="mono">{r.n}</td>
+                  {(['low', 'medium', 'high'] as const).map((b) => {
+                    const x = r.bands.find((y) => y.band === b)
+                    return (
+                      <td key={b} className="small-text">
+                        {x && x.status === 'calibrated' && x.win_rate
+                          ? <span title={`95% interval ${x.ci_low}–${x.ci_high}`}>{(Number(x.win_rate) * 100).toFixed(0)}% of {x.n}</span>
+                          : <span className="faint">uncalibrated ({x?.n ?? 0})</span>}
+                      </td>
+                    )
+                  })}
+                  <td className="small-text faint" title={r.created_at}>{ago(r.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </QueryView>
     </div>
   )
 }
