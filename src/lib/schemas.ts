@@ -892,6 +892,50 @@ export const Alerts = z.object({
 })
 export type Alerts = z.infer<typeof Alerts>
 
+// contract opportunity-event.v1: scanner state changes on Redis ui:opps (stock-market
+// scanner/events.py::OpportunityEventV1 is the authority; fixture
+// __tests__/fixtures/opportunity_event.v1.json is a byte-identical copy). Strict: unknown keys fail.
+export const OppState = z.enum([
+  'research_idea', 'watchlist', 'forming', 'confirmed', 'paper_eligible', 'paper_entered',
+  'exit_signal', 'invalidated', 'expired',
+])
+export type OppState = z.infer<typeof OppState>
+const PlainNum = z.string().regex(/^\d+(\.\d+)?$/)
+export const OpportunityEvent = z.strictObject({
+  schema_version: z.literal('opportunity-event.v1'),
+  at: z.string(),
+  opportunity_id: z.string().regex(/^[0-9a-f-]{36}$/),
+  strategy_id: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  strategy_version: z.number().int().min(1),
+  symbol: z.string().regex(/^[A-Za-z0-9_.:&-]{1,64}$/),
+  side: z.enum(['buy', 'sell']),
+  from_state: OppState.nullish(),
+  to_state: OppState,
+  reason: z.string().max(200).optional(),
+  entry: PlainNum.optional(),
+  stop: PlainNum.optional(),
+})
+export type OpportunityEvent = z.infer<typeof OpportunityEvent>
+
+// in-app inbox (/api/v1/notifications)
+export const NotificationKind = z.enum(['opportunity', 'risk', 'provider', 'job'])
+export type NotificationKind = z.infer<typeof NotificationKind>
+export const Notification = z.object({
+  id: z.number().int(),
+  kind: NotificationKind,
+  severity: z.enum(['info', 'warning', 'critical']),
+  title: z.string(),
+  body: z.string(),
+  link: z.string().nullable(),
+  entity_type: z.string().nullable(),
+  entity_id: z.string().nullable(),
+  created_at: z.string(),
+  read_at: z.string().nullable(),
+})
+export type Notification = z.infer<typeof Notification>
+export const Notifications = z.object({ items: z.array(Notification), unread: z.number().int() })
+export type Notifications = z.infer<typeof Notifications>
+
 // ── Paper Trading area (/paper-hub): 5-style strategy library ─────────────────────────────────
 const ratio = z.number().nullable() // display-only statistics (R multiples, rates); money stays string
 export const HubParam = z.object({ name: z.string(), default: num, min: num, max: num, note: z.string() })

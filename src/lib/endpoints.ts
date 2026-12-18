@@ -47,6 +47,15 @@ export const ui = {
   addAlert: (body: { token: string; op: 'above' | 'below'; price: string; note: string }) =>
     call(S.AlertRule, '/alerts/rules', { method: 'POST', ...json(body) }),
   deleteAlert: (id: number) => call(z.undefined(), `/alerts/rules/${id}`, { method: 'DELETE' }),
+  notifications: (kind?: S.NotificationKind, unread = false) => {
+    const p = new URLSearchParams({ limit: '50' })
+    if (kind) p.set('kind', kind)
+    if (unread) p.set('unread', 'true')
+    return call(S.Notifications, `/notifications?${p.toString()}`)
+  },
+  markNotificationsRead: (body: { ids: number[] } | { all: true }) =>
+    call(z.object({ updated: z.number().int() }), '/notifications/read', { method: 'POST', ...json(body) }),
+  deleteNotification: (id: number) => call(z.undefined(), `/notifications/${id}`, { method: 'DELETE' }),
 
   recs: (style?: S.RecStyle, scope: 'live' | 'all' = 'live', limit = 30, agent?: S.AgentId, book: 'leader' | 'agent' | 'all' = 'leader') =>
     call(
