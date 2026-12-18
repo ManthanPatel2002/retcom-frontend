@@ -484,6 +484,24 @@ export const Factor = z.object({
 })
 export type Factor = z.infer<typeof Factor>
 
+// Data behind a record (rec detail): stored coverage for the symbol and inputs the run's agents marked stale.
+const RecCoverage = z
+  .object({
+    status: z.enum(['ok', 'partial', 'stale', 'missing']),
+    years: dec.nullable(),
+    first_date: z.string().nullable(),
+    last_date: z.string().nullable(),
+    gaps: z.number().int().nullable(),
+    source: z.string(),
+    refreshed_at: z.string(),
+  })
+  .nullable()
+export const DataQuality = z.object({
+  coverage: z.object({ bars_1d: RecCoverage, fundamentals: RecCoverage }),
+  stale_inputs: z.array(z.string()),
+})
+export type DataQuality = z.infer<typeof DataQuality>
+
 export const RecDetail = RecCard.extend({
   headline: z.string(),
   reasons: z.record(z.string(), z.array(z.string())),
@@ -503,6 +521,7 @@ export const RecDetail = RecCard.extend({
   regime: z.record(z.string(), z.unknown()),
   knowledge_used: z.array(z.string()),
   missing_inputs: z.array(z.string()),
+  data_quality: DataQuality.optional(),
   lifecycle: z.array(
     z.object({ at: z.string(), event: z.string(), price: numOrNull, quantity: z.number().nullable(), note: z.string() }),
   ),
