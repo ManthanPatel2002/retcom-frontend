@@ -1,6 +1,6 @@
 # Notes
 ## Done
-- 2026-12-18 market-intelligence (branch feat/market-intelligence, local only): /scanner, /providers, /system pages, alerts inbox, rec-detail evidence, agents calibration card, zod mirrors (opportunity-event.v1, rec-card fields), B-05 crash fix + error boundary. Browser-checked against a throwaway DB. Next: workspace docs/implementation/FINAL_REPORT.md §24.
+- 2026-12-18 market-intelligence (merged PR #4, follow-up #5 adds the rec data-quality line; served by retcom-ui): /scanner, /providers, /system pages, alerts inbox, rec-detail evidence, agents calibration card, zod mirrors (opportunity-event.v1, rec-card fields), B-05 crash fix + error boundary. Browser-checked against a throwaway DB. Next: workspace docs/implementation/FINAL_REPORT.md §24.
 - 2026-12-05: Nakshatra AI UI (React 19 + Vite, TS strict): shell, Command Center, AI Advisor (+ Ask SSE, Re-scan),
   Option Chain + Builder, Strategy Lab, Paper Desk (journal CSV, risk on trade), Explorer, Screener, Watchlist,
   Portfolio, Analytics, News, Alerts, Settings; global Notifier. 21 Vitest tests, oxlint clean.
