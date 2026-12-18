@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { lazy, type ReactNode, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { PageErrorBoundary } from './components/ErrorBoundary'
 import { TicketProvider } from './components/OrderTicket'
 import { Shell } from './components/Shell'
 import { Loading } from './components/states'
@@ -16,6 +17,9 @@ const Advisor = lazy(() => import('./pages/Advisor').then((m) => ({ default: m.A
 const OptionChainPage = lazy(() => import('./pages/OptionChain').then((m) => ({ default: m.OptionChainPage })))
 const PaperHub = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.PaperHub })))
 const StrategyDetail = lazy(() => import('./pages/PaperHub').then((m) => ({ default: m.StrategyDetail })))
+const ScannerPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.ScannerPage })))
+const ProvidersPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.ProvidersPage })))
+const SystemPage = lazy(() => import('./pages/MarketIntel').then((m) => ({ default: m.SystemPage })))
 const Explore = lazy(() => import('./pages/Market').then((m) => ({ default: m.Explore })))
 const Screener = lazy(() => import('./pages/Market').then((m) => ({ default: m.Screener })))
 const WatchlistPage = lazy(() => import('./pages/Market').then((m) => ({ default: m.WatchlistPage })))
@@ -49,30 +53,35 @@ function Routed() {
       <TicketProvider>
         <StrategyProvider>
           <Shell>
-            <Routes>
-              <Route path="/" element={<CommandCenter />} />
-              <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
-              <Route path="/chat" element={<Lazy><AdvisorChatPage /></Lazy>} />
-              <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
-              <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />
-              <Route path="/skills" element={<Lazy><SkillsLibrary /></Lazy>} />
-              <Route path="/factory" element={<Lazy><StrategyFactory /></Lazy>} />
-              <Route path="/architecture" element={<Lazy><Architecture /></Lazy>} />
-              <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
-              <Route path="/lab" element={<Navigate to="/paper?section=lab" replace />} />
-              <Route path="/paper" element={<Lazy><PaperHub /></Lazy>} />
-              <Route path="/paper/strategy/:id" element={<Lazy><StrategyDetail /></Lazy>} />
-              <Route path="/explore" element={<Lazy><Explore /></Lazy>} />
-              <Route path="/screener" element={<Lazy><Screener /></Lazy>} />
-              <Route path="/watchlist" element={<Lazy><WatchlistPage /></Lazy>} />
-              <Route path="/portfolio" element={<Lazy><Portfolio /></Lazy>} />
-              <Route path="/analytics" element={<Lazy><Analytics /></Lazy>} />
-              <Route path="/news" element={<Lazy><News /></Lazy>} />
-              <Route path="/alerts" element={<Lazy><AlertsPage /></Lazy>} />
-              <Route path="/settings" element={<Lazy><SettingsPage /></Lazy>} />
-              <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
+            <PageErrorBoundary>
+              <Routes>
+                <Route path="/" element={<CommandCenter />} />
+                <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
+                <Route path="/chat" element={<Lazy><AdvisorChatPage /></Lazy>} />
+                <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
+                <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />
+                <Route path="/skills" element={<Lazy><SkillsLibrary /></Lazy>} />
+                <Route path="/factory" element={<Lazy><StrategyFactory /></Lazy>} />
+                <Route path="/architecture" element={<Lazy><Architecture /></Lazy>} />
+                <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />
+                <Route path="/lab" element={<Navigate to="/paper?section=lab" replace />} />
+                <Route path="/paper" element={<Lazy><PaperHub /></Lazy>} />
+                <Route path="/paper/strategy/:id" element={<Lazy><StrategyDetail /></Lazy>} />
+                <Route path="/explore" element={<Lazy><Explore /></Lazy>} />
+                <Route path="/screener" element={<Lazy><Screener /></Lazy>} />
+                <Route path="/watchlist" element={<Lazy><WatchlistPage /></Lazy>} />
+                <Route path="/portfolio" element={<Lazy><Portfolio /></Lazy>} />
+                <Route path="/analytics" element={<Lazy><Analytics /></Lazy>} />
+                <Route path="/news" element={<Lazy><News /></Lazy>} />
+                <Route path="/alerts" element={<Lazy><AlertsPage /></Lazy>} />
+                <Route path="/scanner" element={<Lazy><ScannerPage /></Lazy>} />
+                <Route path="/providers" element={<Lazy><ProvidersPage /></Lazy>} />
+                <Route path="/system" element={<Lazy><SystemPage /></Lazy>} />
+                <Route path="/settings" element={<Lazy><SettingsPage /></Lazy>} />
+                <Route path="/chart/:token" element={<Lazy><ChartPage /></Lazy>} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </PageErrorBoundary>
           </Shell>
         </StrategyProvider>
       </TicketProvider>

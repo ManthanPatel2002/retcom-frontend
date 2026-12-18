@@ -272,6 +272,7 @@ export const SystemStatus = z.object({
     updated: z.string().nullable(),
   }),
   broker: z.object({ provider: z.string(), session_ok: z.boolean(), mode: z.literal('paper_only') }),
+  trading_mode: z.literal('paper').optional(),
   advisor: z.object({
     available: z.boolean(),
     last_run: z
@@ -366,6 +367,13 @@ export type RunInfo = z.infer<typeof RunInfo>
 export const RecStyle = z.enum(['intraday', 'swing', 'long_term', 'options'])
 export type RecStyle = z.infer<typeof RecStyle>
 
+// opportunity states (stock-market scanner/states.py)
+export const OppState = z.enum([
+  'research_idea', 'watchlist', 'forming', 'confirmed', 'paper_eligible', 'paper_entered',
+  'exit_signal', 'invalidated', 'expired',
+])
+export type OppState = z.infer<typeof OppState>
+
 export const RecCard = z.object({
   agent: z.string().nullable().optional(),
   book: z.enum(['leader', 'agent']).optional(),
@@ -435,6 +443,25 @@ export const RecCard = z.object({
     })
     .nullable()
     .optional(),
+  // market-intelligence Phase 6 (additive, optional so an older API still parses)
+  opportunity: z.object({ id: z.string(), state: OppState }).nullable().optional(),
+  votes: z
+    .array(z.object({ agent: z.string(), signed: dec, weight: dec, source: z.string() }))
+    .optional(),
+  calibration: z
+    .object({
+      status: z.enum(['calibrated', 'uncalibrated', 'none']),
+      band: z.enum(['low', 'medium', 'high']),
+      n: z.number().int().nonnegative(),
+      win_rate: dec.nullable(),
+      ci_low: dec.nullable(),
+      ci_high: dec.nullable(),
+      as_of: z.string().nullable(),
+      note: z.string(),
+    })
+    .nullable()
+    .optional(),
+  evidence_note: z.string().nullable().optional(),
 })
 export type RecCard = z.infer<typeof RecCard>
 
@@ -890,6 +917,202 @@ export const Alerts = z.object({
   checked_at: z.string(),
 })
 export type Alerts = z.infer<typeof Alerts>
+
+// contract opportunity-event.v1: scanner state changes on Redis ui:opps (stock-market
+// scanner/events.py::OpportunityEventV1 is the authority; fixture
+// __tests__/fixtures/opportunity_event.v1.json is a byte-identical copy). Strict: unknown keys fail.
+const PlainNum = z.string().regex(/^\d+(\.\d+)?$/)
+export const OpportunityEvent = z.strictObject({
+  schema_version: z.literal('opportunity-event.v1'),
+  at: z.string(),
+  opportunity_id: z.string().regex(/^[0-9a-f-]{36}$/),
+  strategy_id: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  strategy_version: z.number().int().min(1),
+  symbol: z.string().regex(/^[A-Za-z0-9_.:&-]{1,64}$/),
+  side: z.enum(['buy', 'sell']),
+  from_state: OppState.nullish(),
+  to_state: OppState,
+  reason: z.string().max(200).optional(),
+  entry: PlainNum.optional(),
+  stop: PlainNum.optional(),
+})
+export type OpportunityEvent = z.infer<typeof OpportunityEvent>
+
+// market-intelligence pages: /api/v1/scanner, /providers, /coverage, /system, /advisor/calibration
+const iso = z.string()
+const counts = z.record(z.string(), z.number().int())
+export const Opportunity = z.object({
+  id: z.string(),
+  strategy_id: z.string(),
+  strategy_version: z.number().int(),
+  agent: z.string(),
+  style: z.string(),
+  symbol: z.string(),
+  side: z.enum(['buy', 'sell']),
+  state: OppState,
+  setup_day: iso,
+  last_seen_day: iso,
+  trigger: z.string().nullable(),
+  trigger_level: numOrNull,
+  entry: numOrNull,
+  stop: numOrNull,
+  targets: z.array(z.object({ price: num, pct_qty: z.number().int() })),
+  valid_until: iso.nullable(),
+  reasons: z.array(z.string()),
+  rec_id: z.string().nullable(),
+  updated_at: iso,
+  closed_at: iso.nullable(),
+})
+export type Opportunity = z.infer<typeof Opportunity>
+export const Opportunities = z.object({ total: z.number().int(), items: z.array(Opportunity), active_by_state: counts })
+export const OpportunityDetail = Opportunity.extend({
+  events: z.array(z.object({ at: iso, from: OppState.nullable(), to: OppState, reason: z.string() })),
+})
+export const ScanRuns = z.object({
+  available: z.boolean(),
+  items: z.array(z.object({
+    id: z.number().int(), mode: z.string(), strategy_id: z.string(), strategy_version: z.number().int().nullable(),
+    bar_day: iso.nullable(), started_at: iso, finished_at: iso.nullable(), status: z.string(),
+    symbols: z.number().int(), forming: z.number().int(), confirmed: z.number().int(), note: z.string(),
+  })),
+})
+export const UniverseSnapshot = z.object({
+  day: iso.nullable(), by_reason: counts, included: z.number().int(), fno_included: z.number().int(),
+})
+
+export const Provider = z.object({
+  name: z.string(),
+  title: z.string(),
+  kind: z.string(),
+  transport: z.string(),
+  endpoint: z.string().nullable(),
+  enabled: z.boolean(),
+  verification: z.string(),
+  state: z.string(),
+  priority: z.number().int(),
+  categories: z.array(z.string()),
+  freshness: z.record(z.string(), z.string()),
+  history: z.record(z.string(), z.unknown()),
+  coverage: z.string(),
+  rate_limit: z.record(z.string(), z.number()),
+  daily_quota: z.number().int().nullable(),
+  cache_ttl: z.record(z.string(), z.number()),
+  store_policy: z.string(),
+  licence: z.string(),
+  terms: z.string(),
+  terms_url: z.string().nullable(),
+  tools_allowed: z.array(z.string()),
+  schema_pinned: z.boolean(),
+  health: z.object({
+    successes: z.number().int(), failures: z.number().int(), reliability: num, latency_ms: numOrNull,
+    breaker: z.string(), last_success_at: iso.nullable(), last_failure_at: iso.nullable(),
+    last_error_code: z.string().nullable(), quota_used: z.number().int().nullable(),
+    schema_drift: z.boolean(), updated_at: iso.nullable(),
+  }).nullable(),
+})
+export type Provider = z.infer<typeof Provider>
+export const Providers = z.object({
+  providers: z.array(Provider),
+  status_available: z.boolean(),
+  calendar: z.object({
+    years: z.array(z.number().int()), verified_years: z.array(z.number().int()), consistent: z.boolean(),
+    only_in_sim: z.array(iso), only_in_advisor: z.array(iso),
+  }),
+  generated_at: iso,
+})
+export const CoverageSummary = z.object({
+  available: z.boolean(),
+  categories: z.record(z.string(), z.object({
+    symbols: z.number().int(), by_status: counts, at_least_5y: z.number().int(),
+    refreshed_at: iso.nullable(), newest: iso.nullable(),
+  })),
+})
+export const CoverageCategory = z.enum(['bars_1d', 'bars_1m', 'fundamentals', 'option_chain'])
+export type CoverageCategory = z.infer<typeof CoverageCategory>
+export const CoverageStatus = z.enum(['ok', 'partial', 'stale', 'missing'])
+export const CoverageSymbols = z.object({
+  total: z.number().int(),
+  items: z.array(z.object({
+    symbol: z.string(), category: z.string(), source: z.string(), exchange: z.string(),
+    first_date: iso.nullable(), last_date: iso.nullable(), rows: z.number().int(),
+    expected: z.number().int().nullable(), gaps: z.number().int().nullable(), years: numOrNull,
+    status: z.string(), refreshed_at: iso,
+  })),
+})
+
+const Section = z.object({ available: z.boolean() }).passthrough()
+export const SystemHealth = z.object({
+  generated_at: iso,
+  trading_mode: z.literal('paper'),
+  host: z.object({
+    available: z.boolean(), load1: z.number().optional(), cpus: z.number().int().optional(),
+    load_per_cpu: z.number().optional(), mem_total_mb: z.number().int().optional(), mem_available_mb: z.number().int().optional(),
+  }),
+  queue: Section.extend({ depth: z.record(z.string(), counts).optional(), failed_24h: z.number().int().optional() }),
+  workers: Section.extend({
+    alive: z.number().int().optional(),
+    items: z.array(z.object({
+      name: z.string(), state: z.string(), running: z.number().int(), note: z.string(),
+      heartbeat_at: iso.nullable(), started_at: iso.nullable(), alive: z.boolean(),
+    })).optional(),
+  }),
+  scanner: Section.extend({
+    last_run: z.object({ strategy_id: z.string(), status: z.string(), bar_day: iso.nullable(), started_at: iso.nullable(), note: z.string() }).nullable().optional(),
+    active_opportunities: z.number().int().optional(),
+  }),
+  backtests: Section.extend({
+    running: z.number().int().optional(),
+    last: z.object({ status: z.string(), finished_at: iso.nullable() }).nullable().optional(),
+  }),
+  providers: Section.extend({ by_state: counts.optional() }),
+  coverage: Section.extend({ by_status: counts.optional(), refreshed_at: iso.nullable().optional() }),
+})
+export type SystemHealth = z.infer<typeof SystemHealth>
+export const JobStatus = z.enum(['queued', 'running', 'paused', 'done', 'failed', 'cancelled'])
+export type JobStatus = z.infer<typeof JobStatus>
+export const Job = z.object({
+  id: z.number().int(), kind: z.string(), klass: z.string(), priority: z.number().int(), status: JobStatus,
+  progress: z.number().int(), progress_note: z.string(), attempts: z.number().int(), max_attempts: z.number().int(),
+  payload: z.record(z.string(), z.unknown()), result: z.record(z.string(), z.unknown()), error: z.string().nullable(),
+  requested_by: z.string(), cancel_requested: z.boolean(), created_at: iso.nullable(), run_after: iso.nullable(),
+  started_at: iso.nullable(), finished_at: iso.nullable(),
+})
+export type Job = z.infer<typeof Job>
+export const Jobs = z.object({ available: z.boolean(), items: z.array(Job) })
+
+export const CalibrationBand = z.object({
+  band: z.enum(['low', 'medium', 'high']), n: z.number().int(), wins: z.number().int(),
+  status: z.enum(['calibrated', 'uncalibrated']), win_rate: numOrNull, ci_low: numOrNull, ci_high: numOrNull,
+  mean_score: numOrNull,
+})
+export const Calibration = z.object({
+  available: z.boolean(),
+  min_n: z.number().int(),
+  items: z.array(z.object({
+    scope: z.string(), created_at: iso, source: z.string(), n: z.number().int(), wins: z.number().int(),
+    status: z.enum(['calibrated', 'uncalibrated']), bands: z.array(CalibrationBand), note: z.string(),
+  })),
+})
+export type Calibration = z.infer<typeof Calibration>
+
+// in-app inbox (/api/v1/notifications)
+export const NotificationKind = z.enum(['opportunity', 'risk', 'provider', 'job'])
+export type NotificationKind = z.infer<typeof NotificationKind>
+export const Notification = z.object({
+  id: z.number().int(),
+  kind: NotificationKind,
+  severity: z.enum(['info', 'warning', 'critical']),
+  title: z.string(),
+  body: z.string(),
+  link: z.string().nullable(),
+  entity_type: z.string().nullable(),
+  entity_id: z.string().nullable(),
+  created_at: z.string(),
+  read_at: z.string().nullable(),
+})
+export type Notification = z.infer<typeof Notification>
+export const Notifications = z.object({ items: z.array(Notification), unread: z.number().int() })
+export type Notifications = z.infer<typeof Notifications>
 
 // ── Paper Trading area (/paper-hub): 5-style strategy library ─────────────────────────────────
 const ratio = z.number().nullable() // display-only statistics (R multiples, rates); money stays string

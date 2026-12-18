@@ -2,6 +2,7 @@
 // never secret values; secrets live in .env and are not reachable from the browser).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { AsOf, EmptyState, ErrorState, Loading, QueryView } from '../components/states'
 import { SectionHead } from '../components/widgets'
 import { errText, useToast } from '../ctx/toast'
@@ -9,7 +10,7 @@ import { dec, fmt } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
 import { disablePush, enablePush, type PushState, pushState } from '../lib/push'
-import type { AutoTradeRow, Instrument, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
+import type { AutoTradeRow, Instrument, NotificationKind, NotifyPrefs, RiskPrefs, UserSettings } from '../lib/schemas'
 import { ago, istShort } from '../lib/time'
 
 // ---------------------------------------------------------------- Alerts
@@ -79,6 +80,62 @@ function engineText(kind: string, data: Record<string, string>): string {
   return `${kind}: ${Object.entries(data).map(([k, x]) => `${k}=${x}`).join(', ')}`
 }
 
+const SEVERITY_BADGE = { info: 'purple', warning: 'warn', critical: 'solid-red' } as const
+const KIND_LABEL: Record<NotificationKind, string> = { opportunity: 'Scanner', risk: 'Risk', provider: 'Data', job: 'Jobs' }
+
+// In-app inbox: scanner state changes, paper risk alerts, data-provider and job failures.
+// Entries are created by the backend watcher with dedup + cooldown; nothing here is sample data.
+function Inbox() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [kind, setKind] = useState<NotificationKind | ''>('')
+  const [unread, setUnread] = useState(false)
+  const q = useQuery({
+    queryKey: ['notifications', kind, unread],
+    queryFn: () => ui.notifications(kind || undefined, unread),
+    refetchInterval: 30_000,
+  })
+  async function act(f: () => Promise<unknown>) {
+    try {
+      await f()
+      void qc.invalidateQueries({ queryKey: ['notifications'] })
+    } catch (e) {
+      toast(errText(e), 'bad')
+    }
+  }
+  return (
+    <div className="card">
+      <SectionHead title={`Inbox${q.data && q.data.unread > 0 ? ` (${q.data.unread} unread)` : ''}`} />
+      <div className="row" style={{ gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
+        <select value={kind} onChange={(e) => setKind(e.target.value as NotificationKind | '')} aria-label="Filter by kind">
+          <option value="">All kinds</option>
+          {(Object.keys(KIND_LABEL) as NotificationKind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+        </select>
+        <label className="small-text"><input type="checkbox" checked={unread} onChange={(e) => setUnread(e.target.checked)} /> Unread only</label>
+        <button className="small ghost" disabled={!q.data?.unread} onClick={() => void act(() => ui.markNotificationsRead({ all: true }))}>Mark all read</button>
+      </div>
+      <QueryView q={q} isEmpty={(d) => d.items.length === 0} empty={<EmptyState title="Inbox is empty">Scanner setups (confirmed, entered, exit, invalidated), paper risk alerts and data-provider failures appear here.</EmptyState>}>
+        {(d) => (
+          <div className="list">
+            {d.items.map((n) => (
+              <div key={n.id} className="li" style={{ opacity: n.read_at ? 0.65 : 1 }}>
+                <span className={`badge ${SEVERITY_BADGE[n.severity]}`}>{KIND_LABEL[n.kind]}</span>
+                <span className="grow">
+                  {n.link ? <Link to={n.link}>{n.title}</Link> : n.title}
+                  {n.body && <div className="small-text faint">{n.body}</div>}
+                </span>
+                <span className="faint small-text" title={n.created_at}>{ago(n.created_at)}</span>
+                {!n.read_at && <button className="small ghost" onClick={() => void act(() => ui.markNotificationsRead({ ids: [n.id] }))} aria-label={`Mark read: ${n.title}`}>Read</button>}
+                <button className="small ghost" onClick={() => void act(() => ui.deleteNotification(n.id))} aria-label={`Delete: ${n.title}`}>Delete</button>
+              </div>
+            ))}
+          </div>
+        )}
+      </QueryView>
+    </div>
+  )
+}
+
 export function AlertsPage() {
   const qc = useQueryClient()
   const toast = useToast()
@@ -95,6 +152,7 @@ export function AlertsPage() {
     <div className="page">
       <section className="g-main">
         <div className="col" style={{ gap: 16 }}>
+          <Inbox />
           <div className="card">
             <SectionHead title="Price alerts" asOf={q.data?.checked_at} />
             <QueryView q={q} isEmpty={(d) => d.rules.length === 0} empty={<EmptyState title="No price alerts">Add one on the right. Alerts are checked against live quotes every 15 seconds while this page is open.</EmptyState>}>

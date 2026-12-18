@@ -47,6 +47,39 @@ export const ui = {
   addAlert: (body: { token: string; op: 'above' | 'below'; price: string; note: string }) =>
     call(S.AlertRule, '/alerts/rules', { method: 'POST', ...json(body) }),
   deleteAlert: (id: number) => call(z.undefined(), `/alerts/rules/${id}`, { method: 'DELETE' }),
+  opportunities: (f: { state?: S.OppState; strategy?: string; active?: boolean; offset?: number }) => {
+    const p = new URLSearchParams({ limit: '50', offset: String(f.offset ?? 0), active: String(f.active ?? true) })
+    if (f.state) p.set('state', f.state)
+    if (f.strategy) p.set('strategy', f.strategy)
+    return call(S.Opportunities, `/scanner/opportunities?${p.toString()}`)
+  },
+  opportunity: (id: string) => call(S.OpportunityDetail, `/scanner/opportunities/${encodeURIComponent(id)}`),
+  scanRuns: () => call(S.ScanRuns, '/scanner/runs?limit=30'),
+  universe: () => call(S.UniverseSnapshot, '/scanner/universe'),
+  providers: () => call(S.Providers, '/providers'),
+  coverage: () => call(S.CoverageSummary, '/coverage'),
+  coverageSymbols: (category: S.CoverageCategory, status?: string, q?: string, offset = 0) => {
+    const p = new URLSearchParams({ category, limit: '50', offset: String(offset) })
+    if (status) p.set('status', status)
+    if (q) p.set('q', q)
+    return call(S.CoverageSymbols, `/coverage/symbols?${p.toString()}`)
+  },
+  systemHealth: () => call(S.SystemHealth, '/system/health'),
+  jobs: (status?: S.JobStatus) => call(S.Jobs, `/system/jobs?limit=50${status ? `&status=${status}` : ''}`),
+  enqueueJob: (body: { kind: 'backtest' | 'scan_eod' | 'universe' | 'coverage_refresh' | 'provider_health'; payload: Record<string, unknown> }) =>
+    call(z.object({ id: z.number().int() }), '/system/jobs', { method: 'POST', ...json(body) }),
+  jobAction: (id: number, action: 'cancel' | 'pause' | 'resume' | 'retry') =>
+    call(z.object({ id: z.number().int(), status: S.JobStatus }), `/system/jobs/${id}/${action}`, { method: 'POST' }),
+  calibration: () => call(S.Calibration, '/advisor/calibration'),
+  notifications: (kind?: S.NotificationKind, unread = false) => {
+    const p = new URLSearchParams({ limit: '50' })
+    if (kind) p.set('kind', kind)
+    if (unread) p.set('unread', 'true')
+    return call(S.Notifications, `/notifications?${p.toString()}`)
+  },
+  markNotificationsRead: (body: { ids: number[] } | { all: true }) =>
+    call(z.object({ updated: z.number().int() }), '/notifications/read', { method: 'POST', ...json(body) }),
+  deleteNotification: (id: number) => call(z.undefined(), `/notifications/${id}`, { method: 'DELETE' }),
 
   recs: (style?: S.RecStyle, scope: 'live' | 'all' = 'live', limit = 30, agent?: S.AgentId, book: 'leader' | 'agent' | 'all' = 'leader') =>
     call(
