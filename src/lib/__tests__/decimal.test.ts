@@ -11,8 +11,19 @@ describe('dec', () => {
   })
   it('truncates beyond 6 dp and rejects junk', () => {
     expect(dec('1.1234567')).toBe(1_123_456n)
-    expect(() => dec('1e5')).toThrow()
     expect(() => dec('abc')).toThrow()
+    expect(() => dec('.')).toThrow()
+    expect(() => dec('1e')).toThrow()
+  })
+  it('reads exponent notation exactly (B-05: Python Decimal "0E-12")', () => {
+    expect(dec('0E-12')).toBe(0n)
+    expect(dec('-0E-12')).toBe(0n)
+    expect(dec('1e5')).toBe(dec('100000'))
+    expect(dec('5E+5')).toBe(dec('500000'))
+    expect(dec('1.25E+1')).toBe(dec('12.5'))
+    expect(dec('1.5E-3')).toBe(dec('0.0015'))
+    expect(dec('-2.5e-7')).toBe(0n)
+    expect(dec('123.456E-2')).toBe(dec('1.23456'))
   })
 })
 

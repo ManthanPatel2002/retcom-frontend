@@ -272,6 +272,7 @@ export const SystemStatus = z.object({
     updated: z.string().nullable(),
   }),
   broker: z.object({ provider: z.string(), session_ok: z.boolean(), mode: z.literal('paper_only') }),
+  trading_mode: z.literal('paper').optional(),
   advisor: z.object({
     available: z.boolean(),
     last_run: z

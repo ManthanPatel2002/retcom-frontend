@@ -8,11 +8,26 @@ export type Dec = bigint
 export function dec(v: string | number | null | undefined): Dec {
   if (v === null || v === undefined || v === '') return 0n
   const s = typeof v === 'number' ? v.toFixed(DP) : v.trim()
-  const m = /^(-)?(\d*)(?:\.(\d*))?$/.exec(s)
-  if (!m) throw new Error(`not a decimal: ${s}`)
-  const frac = (m[3] ?? '').padEnd(DP, '0').slice(0, DP)
-  const n = BigInt(m[2] || '0') * SCALE + BigInt(frac || '0')
-  return m[1] ? -n : n
+  // Exponent notation (Python's str(Decimal) gives e.g. "0E-12" or "5E+5") is an exact value:
+  // shift the decimal point on the digit string, never through a float (B-05).
+  const m = /^([+-])?(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d{1,4}))?$/.exec(s)
+  if (!m || (m[2] === '' && (m[3] ?? '') === '')) throw new Error(`not a decimal: ${s}`)
+  let int = m[2] || '0'
+  let frac = m[3] ?? ''
+  const exp = m[4] ? Number(m[4]) : 0
+  if (exp > 0) {
+    const digits = int + frac.padEnd(exp, '0')
+    int = digits.slice(0, int.length + exp)
+    frac = digits.slice(int.length)
+  } else if (exp < 0) {
+    const digits = int.padStart(-exp + 1, '0') + frac
+    const cut = digits.length - frac.length + exp
+    int = digits.slice(0, cut)
+    frac = digits.slice(cut)
+  }
+  const f = frac.padEnd(DP, '0').slice(0, DP)
+  const n = BigInt(int || '0') * SCALE + BigInt(f || '0')
+  return m[1] === '-' ? -n : n
 }
 
 export const add = (a: Dec, b: Dec): Dec => a + b
