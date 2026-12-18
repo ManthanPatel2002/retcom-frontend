@@ -367,6 +367,13 @@ export type RunInfo = z.infer<typeof RunInfo>
 export const RecStyle = z.enum(['intraday', 'swing', 'long_term', 'options'])
 export type RecStyle = z.infer<typeof RecStyle>
 
+// opportunity states (stock-market scanner/states.py)
+export const OppState = z.enum([
+  'research_idea', 'watchlist', 'forming', 'confirmed', 'paper_eligible', 'paper_entered',
+  'exit_signal', 'invalidated', 'expired',
+])
+export type OppState = z.infer<typeof OppState>
+
 export const RecCard = z.object({
   agent: z.string().nullable().optional(),
   book: z.enum(['leader', 'agent']).optional(),
@@ -436,6 +443,25 @@ export const RecCard = z.object({
     })
     .nullable()
     .optional(),
+  // market-intelligence Phase 6 (additive, optional so an older API still parses)
+  opportunity: z.object({ id: z.string(), state: OppState }).nullable().optional(),
+  votes: z
+    .array(z.object({ agent: z.string(), signed: dec, weight: dec, source: z.string() }))
+    .optional(),
+  calibration: z
+    .object({
+      status: z.enum(['calibrated', 'uncalibrated', 'none']),
+      band: z.enum(['low', 'medium', 'high']),
+      n: z.number().int().nonnegative(),
+      win_rate: dec.nullable(),
+      ci_low: dec.nullable(),
+      ci_high: dec.nullable(),
+      as_of: z.string().nullable(),
+      note: z.string(),
+    })
+    .nullable()
+    .optional(),
+  evidence_note: z.string().nullable().optional(),
 })
 export type RecCard = z.infer<typeof RecCard>
 
@@ -895,11 +921,6 @@ export type Alerts = z.infer<typeof Alerts>
 // contract opportunity-event.v1: scanner state changes on Redis ui:opps (stock-market
 // scanner/events.py::OpportunityEventV1 is the authority; fixture
 // __tests__/fixtures/opportunity_event.v1.json is a byte-identical copy). Strict: unknown keys fail.
-export const OppState = z.enum([
-  'research_idea', 'watchlist', 'forming', 'confirmed', 'paper_eligible', 'paper_entered',
-  'exit_signal', 'invalidated', 'expired',
-])
-export type OppState = z.infer<typeof OppState>
 const PlainNum = z.string().regex(/^\d+(\.\d+)?$/)
 export const OpportunityEvent = z.strictObject({
   schema_version: z.literal('opportunity-event.v1'),

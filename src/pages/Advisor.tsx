@@ -279,7 +279,9 @@ function Detail({ id }: { id: string }) {
                 </div>
                 <p style={{ margin: '8px 0 0' }}>{d.headline}</p>
                 <p className="small-text faint" style={{ margin: '4px 0 0' }}>{d.confidence_note}</p>
+                {d.evidence_note && <p className="small-text warn" style={{ margin: '4px 0 0' }}>{d.evidence_note}</p>}
               </div>
+              <Evidence d={d} />
               <div>
                 <div className="lbl" style={{ marginBottom: 8 }}>Why the agent likes it</div>
                 <Factors d={d} />
@@ -372,6 +374,37 @@ function ScanButton() {
           {last.status === 'failed' ? `failed (${last.reason ?? 'error'})` : `${last.n_candidates ?? 0} candidates of ${last.universe_size ?? '?'}`}
           {' '}· agents review them on the next run
         </span>
+      )}
+    </div>
+  )
+}
+
+// Calibration (closed paper trades in this confidence band), the scanner setup it came from, and
+// the trader agents' consensus votes. All from the API; nothing here is estimated in the browser.
+function Evidence({ d }: { d: Pick<RecCard, 'calibration' | 'opportunity' | 'votes'> }) {
+  const cal = d.calibration
+  const votes = d.votes ?? []
+  if (!cal && !d.opportunity && votes.length === 0) return null
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      {cal && (
+        <div className="small-text">
+          <span className={`badge ${cal.status === 'calibrated' ? 'ok' : 'warn'}`}>{cal.status === 'none' ? 'no calibration yet' : cal.status}</span>{' '}
+          <span className="muted">{cal.note}</span>
+        </div>
+      )}
+      {d.opportunity && (
+        <div className="small-text muted">Scanner setup: <span className="badge purple">{d.opportunity.state.replace(/_/g, ' ')}</span></div>
+      )}
+      {votes.length > 0 && (
+        <div className="small-text muted">
+          Agent votes:{' '}
+          {votes.map((v) => (
+            <span key={v.agent} className={`badge ${Number(v.signed) > 0 ? 'buy' : Number(v.signed) < 0 ? 'sell' : ''}`} title={`weight ${v.weight} · ${v.source}`} style={{ marginRight: 4 }}>
+              {v.agent} {Number(v.signed) > 0 ? '+' : ''}{v.signed}
+            </span>
+          ))}
+        </div>
       )}
     </div>
   )
