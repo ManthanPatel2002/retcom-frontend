@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Calibration, Jobs, Opportunities, SystemHealth } from '../schemas'
+import { Calibration, DataQuality, Jobs, Opportunities, SystemHealth } from '../schemas'
 
 // Shapes mirror backend responses (backend tests: test_scanner_api, test_system_jobs_api,
 // test_calibration_api). Values here are test inputs, not market data.
@@ -37,5 +37,21 @@ describe('market-intelligence payloads', () => {
     const band = { band: 'high', n: 31, wins: 18, status: 'calibrated', win_rate: '0.5806', ci_low: '0.4073', ci_high: '0.7348', mean_score: '71.0000' }
     const rep = { scope: 'all', created_at: '2026-12-18T11:00:00+00:00', source: 'paper_closed', n: 31, wins: 18, status: 'calibrated', bands: [band], note: '' }
     expect(Calibration.safeParse({ available: true, min_n: 30, items: [rep] }).success).toBe(true)
+  })
+})
+
+// Mirrors backend test_detail_data_quality_from_coverage_and_stale_inputs (test inputs, not market data).
+describe('rec detail data_quality', () => {
+  const bars = {
+    status: 'ok', years: '9.80', first_date: '2016-01-04', last_date: '2026-12-04', gaps: 0,
+    source: 'hist.candles_1d', refreshed_at: '2026-12-18T12:00:00+00:00',
+  }
+  it('accepts measured and not-measured coverage', () => {
+    const dq = DataQuality.parse({ coverage: { bars_1d: bars, fundamentals: null }, stale_inputs: ['quotes'] })
+    expect(dq.coverage.bars_1d?.years).toBe('9.80')
+    expect(dq.coverage.fundamentals).toBeNull()
+  })
+  it('rejects an unknown coverage status', () => {
+    expect(() => DataQuality.parse({ coverage: { bars_1d: { ...bars, status: 'great' }, fundamentals: null }, stale_inputs: [] })).toThrow()
   })
 })

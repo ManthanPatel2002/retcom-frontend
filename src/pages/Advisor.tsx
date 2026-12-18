@@ -17,7 +17,7 @@ import { ask } from '../lib/ask'
 import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
-import { AGENT_IDS, AgentId, type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
+import { AGENT_IDS, AgentId, type DataQuality, type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
 import { provenanceText } from '../lib/provenance'
 import { ago, istHm, istShort } from '../lib/time'
 
@@ -303,6 +303,7 @@ function Detail({ id }: { id: string }) {
               {d.missing_inputs.length > 0 && (
                 <div className="small-text warn">Missing inputs: {d.missing_inputs.join(', ')}. Confidence was capped where data was missing.</div>
               )}
+              {d.data_quality && <DataQualityNote dq={d.data_quality} />}
               {d.outcome && (
                 <div className="small-text">
                   Outcome: <span className={d.outcome.net_pnl ? sign(dec(d.outcome.net_pnl)) : ''}>{d.outcome.net_pnl ? inr(d.outcome.net_pnl) : '—'}</span>
@@ -512,6 +513,22 @@ export function Advisor() {
         </div>
         {current ? <Detail id={current} /> : <AdvisorChat compact />}
       </section>
+    </div>
+  )
+}
+
+function covText(label: string, c: DataQuality['coverage']['bars_1d']): string {
+  if (!c) return `${label}: not measured`
+  const yrs = c.years !== null ? `${c.years} y` : 'depth unknown'
+  return `${label}: ${c.status} · ${yrs}${c.last_date ? ` to ${c.last_date}` : ''}`
+}
+
+function DataQualityNote({ dq }: { dq: DataQuality }) {
+  const weak = [dq.coverage.bars_1d, dq.coverage.fundamentals].some((c) => !c || c.status !== 'ok') || dq.stale_inputs.length > 0
+  return (
+    <div className={`small-text ${weak ? 'warn' : 'muted'}`}>
+      Data quality: {covText('price history', dq.coverage.bars_1d)} · {covText('fundamentals', dq.coverage.fundamentals)}
+      {dq.stale_inputs.length > 0 && ` · stale at decision: ${dq.stale_inputs.join(', ')}`}
     </div>
   )
 }
