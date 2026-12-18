@@ -101,7 +101,7 @@ export function ScannerPage() {
             </QueryView>
           </div>
           <div className="card">
-            <SectionHead title="Universe" asOf={uni.data?.day ?? null} />
+            <SectionHead title={`Universe${uni.data?.day ? ` · ${uni.data.day}` : ''}`} />
             <QueryView q={uni} isEmpty={(d) => !d.day} empty={<EmptyState title="No universe snapshot yet" />}>
               {(d) => <KeyCounts data={d.by_reason} />}
             </QueryView>
