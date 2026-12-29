@@ -1400,7 +1400,7 @@ export const BoardVersion = z.object({
   reading: z.string(),
 })
 export type BoardVersion = z.infer<typeof BoardVersion>
-const BoardScan = z.object({ at: z.string().nullable(), ideas: z.number().int(), taken: z.number().int() })
+const BoardScan = z.object({ at: z.string().nullable(), ideas: z.number().int(), taken: z.number().int(), without_data: z.number().int() })
 export const BoardDecision = z.object({
   strategy_id: z.string(),
   current: z.number().int(),

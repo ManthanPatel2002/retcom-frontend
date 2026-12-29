@@ -12,7 +12,7 @@ const board = {
   as_of: '2026-12-29T06:00:00+00:00',
   items: [{ strategy_id: 'tech_pullback', agent: 'technical-trader', agent_name: 'Technical Trader', horizon: 'swing', instrument: 'equity', timeframe: '1d', versions: [version] }],
   decisions: [{ strategy_id: 'tech_pullback', current: 1, version: 2, status: 'candidate', code: 'try_on_paper', text: 'x' }],
-  loop: { scans: { intraday: { at: null, ideas: 0, taken: 0 }, daily: { at: null, ideas: 0, taken: 0 } }, option_chain: { last_at: null, rows_today: 0 } },
+  loop: { scans: { intraday: { at: null, ideas: 0, taken: 0, without_data: 0 }, daily: { at: null, ideas: 0, taken: 0, without_data: 1 } }, option_chain: { last_at: null, rows_today: 0 } },
   totals: { strategies_on_paper: 1, closed_trades: 0, open_trades: 1, net_inr: '0.00' },
   rules: { min_trades: 30, min_days: 20 },
 }

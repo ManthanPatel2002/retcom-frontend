@@ -44,9 +44,11 @@ function Actions({ d }: { d: BoardDecision }) {
 
 function Loop({ d }: { d: Scoreboard }) {
   const { scans, option_chain: chain } = d.loop
+  const scan = (x: Scoreboard['loop']['scans']['daily']) =>
+    `${x.ideas} ideas, ${x.taken} taken on paper${x.without_data > 0 ? `, ${x.without_data} strategies got no prices` : ''}`
   const rows: { title: string; at: string | null; text: string }[] = [
-    { title: 'Morning scan (09:46)', at: scans.intraday.at, text: `${scans.intraday.ideas} ideas, ${scans.intraday.taken} taken on paper` },
-    { title: 'Evening scan (21:20)', at: scans.daily.at, text: `${scans.daily.ideas} ideas, ${scans.daily.taken} taken on paper` },
+    { title: 'Morning scan (09:46)', at: scans.intraday.at, text: scan(scans.intraday) },
+    { title: 'Evening scan (21:20)', at: scans.daily.at, text: scan(scans.daily) },
     { title: 'Option chains (every minute)', at: chain.last_at, text: `${chain.rows_today.toLocaleString('en-IN')} prices saved today` },
   ]
   return (
