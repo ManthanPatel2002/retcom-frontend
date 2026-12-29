@@ -1,11 +1,11 @@
 // 02 · AI Advisor — "What should I trade next?": style tabs with live counts, recommendation cards,
-// detail panel (why, factor scores, risk check, missing inputs, lifecycle), Paper trade it, Re-scan,
-// and Ask Nakshatra (Claude API via the backend, streamed). Live orders stay disabled.
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+// details under the picked card (why, factor scores, risk check, missing inputs, lifecycle), Paper
+// trade it, Re-scan, and the advisor chat, which knows the picked idea. Live orders stay disabled.
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { AsOf, ComingLater, EmptyState, ErrorState, QueryView } from '../components/states'
-import { ConfidenceBar, Meter, SectionHead, SideBadge } from '../components/widgets'
+import { ConfidenceBar, Meter, SideBadge } from '../components/widgets'
 import { ValidationBadge } from '../components/ui'
 import { useLiveEvents } from '../ctx/live'
 import { useSession } from '../ctx/session'
@@ -14,7 +14,7 @@ import { StartResearch } from '../components/StartResearch'
 import { errText, useToast } from '../ctx/toast'
 import { useAdvisorVersion, useRecSummary } from '../lib/advisor-hooks'
 import { AdvisorChat } from '../features/advisorChat/AdvisorChat'
-import { ask } from '../lib/ask'
+import { incomingQuestion } from '../features/advisorChat/format'
 import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
@@ -46,7 +46,7 @@ function Levels({ r }: { r: RecCard }) {
 
 function Card({ r, on, onPick }: { r: RecCard; on: boolean; onPick: () => void }) {
   return (
-    <button className={`card rec-card${on ? ' on' : ''}`} onClick={onPick} aria-pressed={on}>
+    <button className={`card rec-card${on ? ' on' : ''}`} onClick={onPick} aria-expanded={on}>
       <div className="row" style={{ width: '100%' }}>
         <div className="avatar">{r.symbol.slice(0, 2)}</div>
         <div className="grow">
@@ -115,123 +115,13 @@ function SimilarSetups({ strategy }: { strategy: string }) {
   )
 }
 
-function AskBox({ rec }: { rec: RecDetail | null }) {
-  const [params, setParams] = useSearchParams()
-  const quota = useQuery({ queryKey: ['askQuota'], queryFn: ui.askQuota })
-  const [question, setQuestion] = useState(params.get('ask') ?? '')
-  const [answer, setAnswer] = useState('')
-  const [used, setUsed] = useState<string[]>([])
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
-  const abort = useRef<AbortController | null>(null)
-  const qc = useQueryClient()
-  useEffect(() => () => abort.current?.abort(), [])
-
-  async function run(text: string) {
-    const q = text.trim()
-    if (q.length < 3 || busy) return
-    abort.current?.abort()
-    const ctl = new AbortController()
-    abort.current = ctl
-    setBusy(true)
-    setAnswer('')
-    setErr('')
-    setUsed([])
-    if (params.has('ask')) {
-      params.delete('ask')
-      setParams(params, { replace: true })
-    }
-    try {
-      await ask(
-        { question: q.slice(0, 1000), ...(rec ? { rec_id: rec.id } : {}) },
-        (e) => {
-          if (e.type === 'meta') setUsed(e.context)
-          else if (e.type === 'text') setAnswer((a) => a + e.text)
-          else if (e.type === 'error') setErr(e.message)
-        },
-        ctl.signal,
-      )
-    } catch (e2) {
-      if (!ctl.signal.aborted) setErr(errText(e2))
-    } finally {
-      setBusy(false)
-      void qc.invalidateQueries({ queryKey: ['askQuota'] })
-    }
-  }
-
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    void run(question)
-  }
-
-  const off = quota.data && !quota.data.configured
-  const sym = rec?.symbol
-  return (
-    <div className="card ask-box">
-      <SectionHead
-        title="Ask Nakshatra"
-        right={
-          quota.data?.configured ? (
-            <span className="small-text faint">
-              {quota.data.used_today}/{quota.data.daily_limit} today
-            </span>
-          ) : undefined
-        }
-      />
-      {off ? (
-        <EmptyState title="Ask is not configured">
-          Set ANTHROPIC_API_KEY in backend/.env and restart the API. The key is never shown here.
-        </EmptyState>
-      ) : (
-        <>
-          <form onSubmit={submit} className="col" style={{ gap: 8 }}>
-            <textarea
-              value={question}
-              maxLength={1000}
-              aria-label="Question for Nakshatra"
-              placeholder={sym ? `Should I hold ${sym} over the weekend?` : 'Ask about a pick, the regime, or today’s risk…'}
-              onChange={(e) => setQuestion(e.target.value)}
-            />
-            <div className="row">
-              <button className="primary" disabled={busy || question.trim().length < 3}>
-                {busy ? 'Thinking…' : 'Ask'}
-              </button>
-              {busy && (
-                <button type="button" className="ghost" onClick={() => abort.current?.abort()}>
-                  Stop
-                </button>
-              )}
-              <span className="grow" />
-              {quota.data && <span className="faint small-text">{quota.data.model}</span>}
-            </div>
-          </form>
-          {sym && rec && (
-            <div className="row" style={{ flexWrap: 'wrap' }}>
-              <button
-                className="small"
-                disabled={busy}
-                onClick={() => void run(`Compare ${sym} with its sector (${rec.sector}) using the data you have. What supports or weakens this ${rec.side} idea?`)}
-              >
-                Compare with sector
-              </button>
-            </div>
-          )}
-          {err && <div className="error" role="alert">{err}</div>}
-          {(answer || busy) && (
-            <div className="ask-answer" aria-live="polite">
-              {answer || <span className="faint">…</span>}
-            </div>
-          )}
-          {used.length > 0 && <div className="faint small-text">Based on: {used.join(', ')}. AI can be wrong; check the levels yourself.</div>}
-        </>
-      )}
-    </div>
-  )
+function useRec(id: string | null) {
+  const v = useAdvisorVersion()
+  return useQuery({ queryKey: ['rec', id, v], queryFn: () => ui.rec(id ?? ''), enabled: id !== null, placeholderData: (p) => (p?.id === id ? p : undefined) })
 }
 
 function Detail({ id }: { id: string }) {
-  const v = useAdvisorVersion()
-  const q = useQuery({ queryKey: ['rec', id, v], queryFn: () => ui.rec(id) })
+  const q = useRec(id)
   const ticket = useTicket()
   const toast = useToast()
   const nav = useNavigate()
@@ -267,8 +157,7 @@ function Detail({ id }: { id: string }) {
   }
 
   return (
-    <div className="col" style={{ gap: 16 }}>
-      <div className="card">
+    <div className="card rec-detail">
         <QueryView q={q} rows={8}>
           {(d) => (
             <div className="col" style={{ gap: 14 }}>
@@ -339,8 +228,6 @@ function Detail({ id }: { id: string }) {
             </div>
           )}
         </QueryView>
-      </div>
-      <AskBox rec={q.data ?? null} />
     </div>
   )
 }
@@ -424,8 +311,11 @@ export function Advisor() {
   const list = useQuery({ queryKey: ['recs', style, scope, v, agent, book], queryFn: () => ui.recs(style, scope, 30, agent, book), placeholderData: (p) => p })
   const { account } = useSession()
   const items = list.data?.items ?? []
-  const picked = params.get('rec')
-  const current = items.find((r) => r.id === picked)?.id ?? items[0]?.id ?? (picked || null)
+  const picked = params.get('rec') || null
+  const rec = useRec(picked).data
+  const expanded = params.get('view') === 'chat'
+  const loc = useLocation()
+  const nav = useNavigate()
   const tabs = summary.data?.by_style ?? STYLE_ORDER.map((k) => ({ key: k, label: k, blurb: '', count: 0 }))
   const blurb = tabs.find((t) => t.key === style)?.blurb
 
@@ -434,6 +324,12 @@ export function Advisor() {
     if (val === null) p.delete(k)
     else p.set(k, val)
     setParams(p, { replace: true })
+  }
+
+  function taken() {
+    const p = new URLSearchParams(params)
+    p.delete('ask')
+    void nav({ search: p.toString() }, { replace: true, state: null })
   }
 
   return (
@@ -449,11 +345,12 @@ export function Advisor() {
             </div>
           </div>
           <div className="col" style={{ alignItems: 'flex-end', gap: 10 }}>
+            <button type="button" className="small advisor-open-chat" onClick={() => set('view', expanded ? null : 'chat')}>{expanded ? 'Back to ideas' : 'Ask the advisor'}</button>
             <StartResearch />
             <ScanButton />
           </div>
         </div>
-        <div className="row" style={{ marginTop: 16, flexWrap: 'wrap' }}>
+        <div className="row" style={{ marginTop: 16, flexWrap: 'wrap' }} hidden={expanded}>
           <div className="tabs" role="tablist" aria-label="Trading style">
             {tabs.map((t) => (
               <button
@@ -489,8 +386,9 @@ export function Advisor() {
           <AsOf ts={list.data?.as_of} />
         </div>
       </section>
-      <section className="g-main">
-        <div className="col" style={{ gap: 12 }}>
+      <section className={expanded ? '' : 'g-main'}>
+        <div className="col" style={{ gap: 12 }} hidden={expanded}>
+          {picked && !items.some((r) => r.id === picked) && <Detail id={picked} />}
           <QueryView
             q={list}
             rows={6}
@@ -508,14 +406,25 @@ export function Advisor() {
             {(d) => (
               <>
                 {d.items.map((r) => (
-                  <Card key={r.id} r={r} on={r.id === current} onPick={() => set('rec', r.id)} />
+                  <div key={r.id} className="col" style={{ gap: 8 }}>
+                    <Card r={r} on={r.id === picked} onPick={() => set('rec', r.id === picked ? null : r.id)} />
+                    {r.id === picked && <Detail id={r.id} />}
+                  </div>
                 ))}
                 <div className="disclaimer">Confidence ranks ideas; it is not a probability of profit. Research and paper trading only.</div>
               </>
             )}
           </QueryView>
         </div>
-        {current ? <Detail id={current} /> : <AdvisorChat compact />}
+        <div className={expanded ? '' : 'advisor-chat-col'}>
+          <AdvisorChat
+            idea={rec ? { id: rec.id, symbol: rec.symbol, side: rec.side, sector: rec.sector } : null}
+            expanded={expanded}
+            onExpand={() => set('view', expanded ? null : 'chat')}
+            incoming={incomingQuestion(loc.state, params)}
+            onTaken={taken}
+          />
+        </div>
       </section>
     </div>
   )

@@ -1,4 +1,4 @@
-// ⌘K / Ctrl+K search: instruments (opens the chart) or "Ask Nakshatra" with the typed question.
+// ⌘K / Ctrl+K search: instruments (opens the chart) or the advisor chat with the typed question.
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -47,7 +47,7 @@ export function GlobalSearch() {
       const r = results[i]
       if (r) nav(`/chart/${r.token}`)
     } else if (text.trim()) {
-      nav(`/advisor?ask=${encodeURIComponent(text.trim().slice(0, 500))}`)
+      nav('/advisor', { state: { ask: text.trim().slice(0, 500) } }) // sent by the advisor chat
     }
     setText('')
   }
@@ -101,7 +101,7 @@ export function GlobalSearch() {
             onMouseDown={() => choose(results.length)}
           >
             <Icon name="spark" />
-            <span className="grow">Ask Nakshatra: “{text.trim().slice(0, 80)}”</span>
+            <span className="grow">Ask the advisor: “{text.trim().slice(0, 80)}”</span>
           </div>
         </div>
       )}

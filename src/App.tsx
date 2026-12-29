@@ -36,9 +36,6 @@ const ScoreboardPage = lazy(() => import('./pages/Scoreboard').then((m) => ({ de
 const Architecture = lazy(() => import('./pages/Agents').then((m) => ({ default: m.Architecture })))
 const ResearchPage = lazy(() => import('./pages/Research').then((m) => ({ default: m.ResearchPage })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
-const AdvisorChatPage = lazy(() =>
-  import('./features/advisorChat/AdvisorChat').then((m) => ({ default: m.AdvisorChatPage })),
-)
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, retry: 1, refetchOnWindowFocus: false } },
@@ -60,7 +57,7 @@ function Routed() {
                 <Route path="/" element={<CommandCenter />} />
                 <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
                 <Route path="/research" element={<Lazy><ResearchPage /></Lazy>} />
-                <Route path="/chat" element={<Lazy><AdvisorChatPage /></Lazy>} />
+                <Route path="/chat" element={<Navigate to="/advisor?view=chat" replace />} />
                 <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
                 <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />
                 <Route path="/skills" element={<Lazy><SkillsLibrary /></Lazy>} />

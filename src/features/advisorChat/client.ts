@@ -14,6 +14,7 @@ import {
 export interface ChatRequest {
   message: string
   conversation_id?: string
+  rec_id?: string // the idea open on the page
 }
 
 export const MAX_MESSAGE = 2000

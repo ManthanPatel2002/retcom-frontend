@@ -126,7 +126,6 @@ export const ui = {
   decideChange: (id: number, decision: 'accept' | 'reject') =>
     call(S.DecisionOut, `/strategies/changes/${id}/decision`, { method: 'POST', ...json({ decision }) }),
   journal: (account: string, days = 90) => call(S.Journal, `/accounts/${encodeURIComponent(account)}/journal?days=${days}`),
-  askQuota: () => call(S.AskQuota, '/advisor/ask/quota'),
   scanState: () => call(S.ScanState, '/advisor/scan'),
   scan: (style: 'swing' | 'long_term') => call(S.ScanStart, '/advisor/scan', { method: 'POST', ...json({ style }) }),
 }

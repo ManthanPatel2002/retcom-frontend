@@ -34,3 +34,13 @@
 .chat-rr-target { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--green); }
 
 .chat-composer textarea { width: 100%; resize: vertical; }
+
+.chat-about { flex-wrap: wrap; gap: 6px; }
+.chat.compact .chat-list { max-height: 30vh; }
+/* On the page the chat stays in view next to the ideas; on narrow screens a button opens it. */
+.advisor-chat-col { position: sticky; top: 12px; align-self: start; }
+.advisor-open-chat { display: none; }
+@media (max-width: 1200px) {
+  .advisor-chat-col { position: static; }
+  .advisor-open-chat { display: inline-flex; }
+}
