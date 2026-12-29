@@ -209,7 +209,7 @@ function Status() {
     { k: 'Broker holdings sync', ok: h.data?.status === 'ok', warn: true, v: h.data?.status === 'ok' ? `${h.data.count} holdings · ${ago(h.data.as_of)}` : 'not running (md-service --holdings)' },
     { k: 'Advisor runs', ok: !!s.advisor.last_run, warn: s.advisor.available, v: s.advisor.last_run ? `${s.advisor.last_run.type} ${s.advisor.last_run.status} · ${ago(s.advisor.last_run.started_at)}` : s.advisor.available ? 'no runs yet' : 'advisor schema not migrated' },
     { k: 'News sync', ok: !!s.news.last_fetch, warn: s.news.available, v: s.news.last_fetch ? `last fetch ${ago(s.news.last_fetch)}` : 'no fetch yet' },
-    { k: 'Ask Nakshatra (Claude API)', ok: s.ask.configured, v: s.ask.configured ? `configured · ${s.ask.model}` : 'not configured — set ANTHROPIC_API_KEY in backend/.env' },
+    { k: 'AI writer (OpenRouter)', ok: s.ai.configured, v: s.ai.configured ? `configured · ${s.ai.model}` : 'not configured — set OPENROUTER_API_KEY in stock-market/.env and restart the API' },
     { k: 'Trading mode', ok: true, v: 'Paper only. Live orders are not available (coming later).' },
   ]
   return (

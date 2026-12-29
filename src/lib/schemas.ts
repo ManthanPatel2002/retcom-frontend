@@ -287,7 +287,7 @@ export const SystemStatus = z.object({
       .optional(),
   }),
   news: z.object({ available: z.boolean(), last_fetch: z.string().nullable().optional() }),
-  ask: z.object({ configured: z.boolean(), model: z.string() }),
+  ai: z.object({ provider: z.string(), configured: z.boolean(), model: z.string() }),
 })
 export type SystemStatus = z.infer<typeof SystemStatus>
 
@@ -687,22 +687,7 @@ export const BrokerHoldings = z.union([
 ])
 export type BrokerHoldings = z.infer<typeof BrokerHoldings>
 
-// ---------------------------------------------------------------- ask + scan
-export const AskQuota = z.object({
-  configured: z.boolean(),
-  model: z.string(),
-  used_today: z.number(),
-  daily_limit: z.number(),
-  budget_left: z.boolean(),
-})
-export type AskQuota = z.infer<typeof AskQuota>
-export const AskEvent = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('meta'), model: z.string(), context: z.array(z.string()) }),
-  z.object({ type: z.literal('text'), text: z.string() }),
-  z.object({ type: z.literal('error'), message: z.string() }),
-  z.object({ type: z.literal('done'), status: z.string(), served_by: z.string().nullable() }),
-])
-export type AskEvent = z.infer<typeof AskEvent>
+// ---------------------------------------------------------------- scan
 const ScanCand = z.object({
   symbol: z.string().nullable().optional(),
   side: z.string().nullable().optional(),

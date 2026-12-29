@@ -82,6 +82,7 @@ h3 { font-size: 15px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; gap: 8px; }
 .grow { flex: 1; }
+[hidden] { display: none !important; } /* also for .row / .col, which set display */
 .spread { justify-content: space-between; }
 .grid { display: grid; gap: 18px; }
 .cards { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

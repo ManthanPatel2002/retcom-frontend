@@ -36,6 +36,9 @@
 - 2026-12-28: Manual research: `/research` page, Start researching button (also on AI Advisor; the old scan is now "Quick
   re-scan"), five agent cards, decisions, backtests with sample size and 95% range, history, stop, retry. Checked in a
   browser at 1360 and 390 px against an isolated copy.
+- 2026-12-29: One AI Advisor tab: details open under the picked idea, the chat stays mounted on the right (history, "Expand" =
+  `?view=chat`, "About: SYMBOL" + quick questions). `/chat` redirects; AskBox and `lib/ask.ts` are gone. ⌘K questions are sent;
+  a `?ask=` link only fills the box.
 ## Next
 - Manual research: deploy after the backend.
 - Milestone E: visual check of the Reproducibility card on a real backtest report.

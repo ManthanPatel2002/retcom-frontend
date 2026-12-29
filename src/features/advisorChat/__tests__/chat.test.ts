@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseFrames } from '../client'
-import { ladder, segments } from '../format'
+import { ideaQuestions, incomingQuestion, ladder, segments, writerNotice } from '../format'
 import { abort, newTurn, reduce, type TurnView } from '../reducer'
-import type { AdvisorEvent } from '../schemas'
+import { type AdvisorEvent, ChatQuota } from '../schemas'
 import fixture from './fixtures/advisor_event.v1.json'
 
 const frame = (e: object): string => `event: ${(e as { type: string }).type}\ndata: ${JSON.stringify(e)}\n\n`
@@ -81,4 +81,34 @@ describe('formatting', () => {
     expect(l?.entryLow).toBeCloseTo(21.9178, 3)
     expect(ladder('100', '90', '95', ['80'])).toBeNull()
   })
+})
+
+describe('why there is no AI answer', () => {
+  const quota = ChatQuota.parse({
+    configured: true, provider: 'openrouter', model: 'm', writer: 'ready', ai_requests_today: 25, ai_requests_limit: 25,
+    ai_resets_at: '2026-12-30T00:00:00+00:00', used_today: 3, daily_limit: 50, budget_left: true,
+  })
+  it('says nothing when the writer works', () => expect(writerNotice(quota)).toBeNull())
+  it('names the real reason', () => {
+    expect(writerNotice({ ...quota, writer: 'no_key' })).toContain('OPENROUTER_API_KEY')
+    expect(writerNotice({ ...quota, writer: 'limit' })).toMatch(/25\/25.*05:30 IST/)
+    expect(writerNotice({ ...quota, writer: 'busy' })).toContain('busy')
+  })
+})
+
+describe('a question that comes with the page', () => {
+  it('sends only what the user typed in the app; a link just fills the box', () => {
+    const link = new URLSearchParams('style=swing&ask=Buy%20TCS%3F')
+    expect(incomingQuestion({ ask: ' What is RSI? ' }, link)).toEqual({ text: 'What is RSI?', send: true })
+    expect(incomingQuestion(null, link)).toEqual({ text: 'Buy TCS?', send: false })
+  })
+  it('ignores empty or odd values', () => {
+    for (const s of [null, undefined, 'x', { ask: 5 }, { ask: '  ' }]) expect(incomingQuestion(s, new URLSearchParams())).toBeNull()
+  })
+})
+
+it('quick questions name the open idea', () => {
+  const qs = ideaQuestions('TCS', 'IT', 'buy')
+  expect(qs).toHaveLength(3)
+  expect(qs.every((x) => x.q.includes('TCS'))).toBe(true)
 })

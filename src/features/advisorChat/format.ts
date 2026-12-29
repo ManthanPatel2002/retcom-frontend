@@ -1,8 +1,9 @@
 // Display helpers for the advisor chat (pure, tested). Money and prices stay decimal strings;
 // arithmetic goes through lib/decimal (bigint fixed-point), never floats.
 import { dec, div, sub } from '../../lib/decimal'
+import { istHm } from '../../lib/time'
 import type { StepStatus } from './reducer'
-import type { Verdict } from './schemas'
+import type { ChatQuota, Verdict } from './schemas'
 
 export type Tone = 'pos' | 'neg' | 'warn' | 'muted'
 
@@ -62,4 +63,36 @@ export function ladder(stop: string, entryLow: string, entryHigh: string, target
 
 export function intentLabel(intent: string | null): string {
   return intent ? intent.replace(/_/g, ' ') : ''
+}
+
+/** Why the next answer would be a plain summary instead of an AI-written one (null: it would not). */
+export function writerNotice(q: ChatQuota): string | null {
+  const plain = 'Answers are plain summaries of the checked data.'
+  if (q.writer === 'no_key') return `The AI writer is off: OPENROUTER_API_KEY is not set on the server. ${plain}`
+  if (q.writer === 'limit') return `Today's AI limit is used up (${q.ai_requests_today}/${q.ai_requests_limit} requests). It resets at ${istHm(q.ai_resets_at)} IST. ${plain}`
+  if (q.writer === 'busy') return `The free AI models are busy right now. Try again in a few minutes. ${plain}`
+  return null
+}
+
+export interface Incoming {
+  text: string
+  send: boolean
+}
+
+/** A question that arrives with the page. The app's own search (router state) is sent; a link
+ * (`?ask=`) only fills the box, so opening a link never sends anything. */
+export function incomingQuestion(state: unknown, params: URLSearchParams): Incoming | null {
+  const typed = typeof state === 'object' && state !== null && 'ask' in state ? state.ask : null
+  if (typeof typed === 'string' && typed.trim()) return { text: typed.trim(), send: true }
+  const linked = params.get('ask')?.trim()
+  return linked ? { text: linked, send: false } : null
+}
+
+/** Quick questions about the open idea. */
+export function ideaQuestions(symbol: string, sector: string, side: string): { label: string; q: string }[] {
+  return [
+    { label: 'Why this idea?', q: `Why was ${symbol} picked, and what supports it?` },
+    { label: 'Compare with sector', q: `How does ${symbol} look against its sector (${sector})? What supports or weakens this ${side} idea?` },
+    { label: 'Main risks', q: `What are the main risks of the ${symbol} idea, and what would make it invalid?` },
+  ]
 }

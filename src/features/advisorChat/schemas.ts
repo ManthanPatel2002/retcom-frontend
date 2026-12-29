@@ -197,10 +197,15 @@ export type Analysis = z.infer<typeof Analysis>
 export const ChatQuota = z.object({
   configured: z.boolean(),
   model: z.string(),
+  writer: z.enum(['ready', 'no_key', 'limit', 'busy']),
+  ai_requests_today: z.number().int(),
+  ai_requests_limit: z.number().int(),
+  ai_resets_at: z.string(),
   used_today: z.number().int(),
   daily_limit: z.number().int(),
   budget_left: z.boolean(),
 })
+export type ChatQuota = z.infer<typeof ChatQuota>
 export const Preferences = z.union([
   z.object({ set: z.literal(false) }),
   z.object({
