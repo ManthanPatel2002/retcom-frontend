@@ -21,6 +21,12 @@ const HORIZON: Record<string, string> = { intraday: 'same day', swing: 'days to 
 const name = (s: string): string => s.replace(/_/g, ' ')
 const r = (v: string | null | undefined): string => (v === null || v === undefined ? '–' : `${Number(v) > 0 ? '+' : ''}${v}R`)
 
+function second(v: BoardVersion) {
+  const t = v.wide ?? v.real_options
+  if (t === null) return '–'
+  return <span className={`badge ${t.holds ? 'green' : 'red'}`}>{t.holds ? 'holds' : 'fails'} {r(t.backtest?.avg_r)}</span>
+}
+
 function MoveButton({ d, to, version, text }: { d: BoardDecision; to: 'paper' | 'retired'; version: number; text: string }) {
   const toast = useToast()
   const qc = useQueryClient()
@@ -108,7 +114,7 @@ export function ScoreboardPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>Strategy</th><th>Reading</th><th>Paper trades</th><th>Paper wins</th><th>Paper average</th><th>Paper result</th><th>Backtest average</th><th>Backtest trades</th><th>300-share test</th>
+                    <th>Strategy</th><th>Reading</th><th>Paper trades</th><th>Paper wins</th><th>Paper average</th><th>Paper result</th><th>Backtest average</th><th>Backtest trades</th><th>Second test</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -130,7 +136,7 @@ export function ScoreboardPage() {
                         <td className="mono">{v.paper.closed === 0 || v.paper.net_inr === null ? '–' : inr(dec(v.paper.net_inr), 0)}</td>
                         <td className="mono">{r(v.backtest?.avg_r)}{v.synthetic ? ' *' : ''}</td>
                         <td className="mono">{v.backtest?.trades ?? '–'}</td>
-                        <td>{v.wide === null ? '–' : <span className={`badge ${v.wide.holds ? 'green' : 'red'}`}>{v.wide.holds ? 'holds' : 'fails'} {r(v.wide.backtest?.avg_r)}</span>}</td>
+                        <td>{second(v)}</td>
                       </tr>
                     )),
                   )}
@@ -138,7 +144,7 @@ export function ScoreboardPage() {
               </table>
             </div>
             <p className="faint small-text">
-              R is the money risked on one trade: +0.50R means half of the risked money was won. Backtest: July 2023 to November 2024, after costs. 300-share test: the same rules on the 300 most traded shares of each past month. * Option backtests use calculated prices, not real ones.
+              R is the money risked on one trade: +0.50R means half of the risked money was won. Backtest: July 2023 to November 2024, after costs. Second test: the same rules on the 300 most traded shares of each past month, or for options on real past option prices. * The option backtest average uses calculated prices.
             </p>
           </div>
           <Loop d={d} />

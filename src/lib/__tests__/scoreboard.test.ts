@@ -4,7 +4,7 @@ import { Scoreboard } from '../schemas'
 const bt = { trades: 60, avg_r: '0.10', profit_factor: '1.38', max_drawdown_pct: '6.10', win_rate_pct: null }
 const version = {
   version: 1, status: 'paper', validation: 'unvalidated', since: '2026-12-29T06:00:00+00:00', note: '', params: { hold: '20' },
-  gates_passed: false, synthetic: false, backtest: bt, wide: null,
+  gates_passed: false, synthetic: false, backtest: bt, wide: null, real_options: { backtest: bt, holds: false },
   paper: { closed: 0, open: 1, wins: 0, win_rate_pct: null, avg_r: null, net_inr: '0.00', last_exit_at: null },
   light: 'wait', reading: 'Too early to judge',
 }

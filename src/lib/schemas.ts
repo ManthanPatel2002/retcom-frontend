@@ -1387,6 +1387,7 @@ export const BoardVersion = z.object({
   synthetic: z.boolean(),
   backtest: BoardBacktest.nullable(),
   wide: z.object({ backtest: BoardBacktest.nullable(), holds: z.boolean() }).nullable(),
+  real_options: z.object({ backtest: BoardBacktest.nullable(), holds: z.boolean() }).nullable(),
   paper: z.object({
     closed: z.number().int(),
     open: z.number().int(),
