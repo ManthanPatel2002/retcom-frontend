@@ -32,6 +32,7 @@ const AgentCommand = lazy(() => import('./pages/Agents').then((m) => ({ default:
 const AgentWorkspace = lazy(() => import('./pages/Agents').then((m) => ({ default: m.AgentWorkspace })))
 const SkillsLibrary = lazy(() => import('./pages/Agents').then((m) => ({ default: m.SkillsLibrary })))
 const StrategyFactory = lazy(() => import('./pages/Agents').then((m) => ({ default: m.StrategyFactory })))
+const ScoreboardPage = lazy(() => import('./pages/Scoreboard').then((m) => ({ default: m.ScoreboardPage })))
 const Architecture = lazy(() => import('./pages/Agents').then((m) => ({ default: m.Architecture })))
 const ResearchPage = lazy(() => import('./pages/Research').then((m) => ({ default: m.ResearchPage })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
@@ -63,6 +64,7 @@ function Routed() {
                 <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
                 <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />
                 <Route path="/skills" element={<Lazy><SkillsLibrary /></Lazy>} />
+                <Route path="/scoreboard" element={<Lazy><ScoreboardPage /></Lazy>} />
                 <Route path="/factory" element={<Lazy><StrategyFactory /></Lazy>} />
                 <Route path="/architecture" element={<Lazy><Architecture /></Lazy>} />
                 <Route path="/chain" element={<Lazy><OptionChainPage /></Lazy>} />

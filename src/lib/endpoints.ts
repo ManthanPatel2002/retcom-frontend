@@ -6,6 +6,7 @@ import * as S from './schemas'
 export const ui = {
   agents: () => call(S.Agents, '/agents'),
   agentLeaderboard: (days = 30) => call(S.AgentLeaderboard, `/agents/leaderboard?window_days=${days}`),
+  scoreboard: () => call(S.Scoreboard, '/agents/scoreboard'),
   consensus: () => call(S.Consensus, '/agents/consensus'),
   agentFactory: () => call(S.Factory, '/agents/factory'),
   workspace: (id: S.AgentId) => call(S.Workspace, `/agents/${encodeURIComponent(id)}`),

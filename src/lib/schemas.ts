@@ -1384,6 +1384,74 @@ export const AgentLeaderboard = z.object({
   items: z.array(AgentLeader),
   note: z.string(),
 })
+const BoardBacktest = z.object({
+  trades: z.number().int(),
+  avg_r: z.string().nullable(),
+  profit_factor: z.string().nullable(),
+  max_drawdown_pct: z.string().nullable(),
+  win_rate_pct: z.string().nullable(),
+})
+export const BoardVersion = z.object({
+  version: z.number().int(),
+  status: z.string(),
+  validation: z.enum(['validated', 'unvalidated', 'not_trading']),
+  since: z.string().nullable(),
+  note: z.string(),
+  params: z.record(z.string(), z.string()),
+  gates_passed: z.boolean(),
+  synthetic: z.boolean(),
+  backtest: BoardBacktest.nullable(),
+  wide: z.object({ backtest: BoardBacktest.nullable(), holds: z.boolean() }).nullable(),
+  paper: z.object({
+    closed: z.number().int(),
+    open: z.number().int(),
+    wins: z.number().int(),
+    win_rate_pct: z.string().nullable(),
+    avg_r: z.string().nullable(),
+    net_inr: z.string().nullable(),
+    last_exit_at: z.string().nullable(),
+  }),
+  light: z.enum(['good', 'warn', 'bad', 'wait', 'idle']),
+  reading: z.string(),
+})
+export type BoardVersion = z.infer<typeof BoardVersion>
+const BoardScan = z.object({ at: z.string().nullable(), ideas: z.number().int(), taken: z.number().int() })
+export const BoardDecision = z.object({
+  strategy_id: z.string(),
+  current: z.number().int(),
+  version: z.number().int(),
+  status: z.string(),
+  code: z.string(),
+  text: z.string(),
+})
+export type BoardDecision = z.infer<typeof BoardDecision>
+export const Scoreboard = z.object({
+  as_of: z.string(),
+  items: z.array(
+    z.object({
+      strategy_id: z.string(),
+      agent: z.string(),
+      agent_name: z.string(),
+      horizon: z.string(),
+      instrument: z.string(),
+      timeframe: z.string(),
+      versions: z.array(BoardVersion),
+    }),
+  ),
+  decisions: z.array(BoardDecision),
+  loop: z.object({
+    scans: z.object({ intraday: BoardScan, daily: BoardScan }),
+    option_chain: z.object({ last_at: z.string().nullable(), rows_today: z.number().int() }),
+  }),
+  totals: z.object({
+    strategies_on_paper: z.number().int(),
+    closed_trades: z.number().int(),
+    open_trades: z.number().int(),
+    net_inr: z.string().nullable(),
+  }),
+  rules: z.object({ min_trades: z.number().int(), min_days: z.number().int() }),
+})
+export type Scoreboard = z.infer<typeof Scoreboard>
 export const VersionRow = z.object({
   version: z.number().int(),
   status: z.string(),

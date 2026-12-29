@@ -24,6 +24,7 @@ const PRIMARY: NavItem[] = [
   { to: '/research', label: 'Research', icon: 'search' },
   { to: '/chat', label: 'Advisor Chat', icon: 'spark' },
   { to: '/agents', label: 'AI Agents', icon: 'grid' },
+  { to: '/scoreboard', label: 'Scoreboard', icon: 'bars' },
   { to: '/factory', label: 'Strategy Factory', icon: 'bars' },
   { to: '/scanner', label: 'Market Scanner', icon: 'search' },
   { to: '/explore', label: 'Market Explorer', icon: 'compass' },
