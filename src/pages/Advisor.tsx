@@ -10,6 +10,7 @@ import { ValidationBadge } from '../components/ui'
 import { useLiveEvents } from '../ctx/live'
 import { useSession } from '../ctx/session'
 import { useTicket } from '../ctx/ticket'
+import { StartResearch } from '../components/StartResearch'
 import { errText, useToast } from '../ctx/toast'
 import { useAdvisorVersion, useRecSummary } from '../lib/advisor-hooks'
 import { AdvisorChat } from '../features/advisorChat/AdvisorChat'
@@ -366,8 +367,8 @@ function ScanButton() {
   }
   return (
     <div className="col" style={{ alignItems: 'flex-end', gap: 4 }}>
-      <button className="primary" onClick={() => void go()} disabled={busy || (state.data?.retry_after_s ?? 0) > 0}>
-        {busy ? 'Scanning…' : 'Re-scan market'}
+      <button className="small" onClick={() => void go()} title="Runs the swing scanner only: no agents, no backtests" disabled={busy || (state.data?.retry_after_s ?? 0) > 0}>
+        {busy ? 'Scanning…' : 'Quick re-scan'}
       </button>
       {last && (
         <span className="faint small-text" title={last.reason ?? ''}>
@@ -447,7 +448,10 @@ export function Advisor() {
               {summary.data?.last_run && <> · last run {summary.data.last_run.type} {summary.data.last_run.status} at {istHm(summary.data.last_run.started_at)}</>}
             </div>
           </div>
-          <ScanButton />
+          <div className="col" style={{ alignItems: 'flex-end', gap: 10 }}>
+            <StartResearch />
+            <ScanButton />
+          </div>
         </div>
         <div className="row" style={{ marginTop: 16, flexWrap: 'wrap' }}>
           <div className="tabs" role="tablist" aria-label="Trading style">

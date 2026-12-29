@@ -23,6 +23,13 @@ export const ui = {
     }),
   addResearch: (agent: S.AgentId, text: string) =>
     call(z.object({ id: z.number().int(), status: z.string() }), '/agents/research', { method: 'POST', ...json({ agent, text }) }),
+  researchCurrent: () => call(S.ResearchCurrent, '/research/sessions/current'),
+  researchHistory: () => call(S.ResearchHistory, '/research/sessions?limit=20'),
+  researchSession: (id: string) => call(S.ResearchDetail, `/research/sessions/${encodeURIComponent(id)}`),
+  researchEvents: (id: string) => call(S.ResearchEvents, `/research/sessions/${encodeURIComponent(id)}/events?limit=500`),
+  startResearch: (key: string) => call(S.ResearchStarted, '/research/sessions', { method: 'POST', ...json({ idempotency_key: key }) }),
+  researchAction: (id: string, action: 'cancel' | 'retry') =>
+    call(z.object({ id: z.uuid(), status: S.ResearchStatus, worker_alive: z.boolean().optional() }), `/research/sessions/${encodeURIComponent(id)}/${action}`, { method: 'POST' }),
   system: () => call(S.SystemStatus, '/system/status'),
   marketStatus: () => call(S.MarketStatus, '/market/status'),
   indices: () => call(S.IndexPayload, '/market/indices'),

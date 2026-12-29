@@ -33,6 +33,7 @@ const AgentWorkspace = lazy(() => import('./pages/Agents').then((m) => ({ defaul
 const SkillsLibrary = lazy(() => import('./pages/Agents').then((m) => ({ default: m.SkillsLibrary })))
 const StrategyFactory = lazy(() => import('./pages/Agents').then((m) => ({ default: m.StrategyFactory })))
 const Architecture = lazy(() => import('./pages/Agents').then((m) => ({ default: m.Architecture })))
+const ResearchPage = lazy(() => import('./pages/Research').then((m) => ({ default: m.ResearchPage })))
 const ChartPage = lazy(() => import('./pages/Chart').then((m) => ({ default: m.ChartPage })))
 const AdvisorChatPage = lazy(() =>
   import('./features/advisorChat/AdvisorChat').then((m) => ({ default: m.AdvisorChatPage })),
@@ -57,6 +58,7 @@ function Routed() {
               <Routes>
                 <Route path="/" element={<CommandCenter />} />
                 <Route path="/advisor" element={<Lazy><Advisor /></Lazy>} />
+                <Route path="/research" element={<Lazy><ResearchPage /></Lazy>} />
                 <Route path="/chat" element={<Lazy><AdvisorChatPage /></Lazy>} />
                 <Route path="/agents" element={<Lazy><AgentCommand /></Lazy>} />
                 <Route path="/agents/:id" element={<Lazy><AgentWorkspace /></Lazy>} />

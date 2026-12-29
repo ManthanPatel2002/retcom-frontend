@@ -1483,3 +1483,243 @@ export const Research = z.object({
     }),
   ),
 })
+
+// ── Manual research sessions (GET/POST /research/sessions) ───────────────────────────────────
+export const ResearchStatus = z.enum(['queued', 'running', 'cancelling', 'completed', 'partial', 'failed', 'cancelled'])
+export type ResearchStatus = z.infer<typeof ResearchStatus>
+export const StageStatus = z.enum(['pending', 'queued', 'running', 'completed', 'failed', 'skipped', 'cancelled'])
+export type StageStatus = z.infer<typeof StageStatus>
+const ResearchSummary = z.object({
+  data_day: z.string(),
+  agents_completed: z.number().int(),
+  agents_total: z.number().int(),
+  candidates: z.number().int(),
+  decisions: z.number().int(),
+  published: z.number().int(),
+  vetoed: z.number().int(),
+  agent_book: z.number().int(),
+  ideas: z.number().int(),
+  ideas_by_status: z.record(z.string(), z.number().int()),
+  warnings: z.array(z.string()),
+  note: z.string(),
+})
+export const ResearchHead = z.object({
+  id: z.uuid(),
+  status: ResearchStatus,
+  trigger: z.string(),
+  phase: z.string(),
+  phase_label: z.string(),
+  session_day: z.string(),
+  calendar_note: z.string(),
+  progress: z.number().int().min(0).max(100),
+  run_id: z.string().nullable(),
+  created_at: z.string(),
+  started_at: z.string().nullable(),
+  finished_at: z.string().nullable(),
+  error: z.string(),
+  summary: z.union([ResearchSummary, z.strictObject({})]), // empty until the session closes
+  can_cancel: z.boolean(),
+  can_retry: z.boolean(),
+})
+export type ResearchHead = z.infer<typeof ResearchHead>
+export const ResearchCurrent = z.object({
+  session: ResearchHead.nullable(),
+  worker_alive: z.boolean(),
+  market: z.object({
+    phase: z.string(),
+    label: z.string(),
+    session_day: z.string(),
+    calendar_note: z.string(),
+    watchlist_reason: z.string(),
+  }),
+})
+export type ResearchCurrent = z.infer<typeof ResearchCurrent>
+export const ResearchHistory = z.object({ items: z.array(ResearchHead) })
+export const ResearchStarted = z.object({ id: z.uuid(), created: z.boolean(), worker_alive: z.boolean() })
+
+const Num = z.number().nullable().optional()
+const RegimeStats = z.looseObject({ trades: z.number().int(), win_rate: Num, expectancy_r: Num })
+export const ExtendedMetrics = z.looseObject({
+  return_pct: Num,
+  sharpe_annual: Num,
+  sortino_annual: Num,
+  recovery_factor: Num,
+  reward_risk: Num,
+  max_losing_streak: Num,
+  avg_holding_days: Num,
+  exposure_pct: Num,
+  regimes: z.record(z.string(), RegimeStats).optional(),
+  benchmark: z.looseObject({ return_pct: Num, max_drawdown_pct: Num }).nullable().optional(),
+})
+export const BacktestBrief = z.looseObject({
+  trades: z.number().int().optional(),
+  win_rate: Num,
+  win_rate_ci95: z.tuple([z.number(), z.number()]).nullable().optional(),
+  expectancy_r: Num,
+  profit_factor: Num,
+  max_drawdown_pct: Num,
+  deflated_sharpe: z.looseObject({ verdict: z.string(), value: Num, min: Num }).nullable().optional(),
+  extended: ExtendedMetrics.nullable().optional(),
+})
+export type BacktestBrief = z.infer<typeof BacktestBrief>
+export const ResearchTest = z.object({
+  strategy_id: z.string(),
+  version: z.number().int(),
+  params: z.record(z.string(), z.unknown()),
+  version_status: z.string(),
+  passed: z.boolean(),
+  reasons: z.array(z.string()),
+  notes: z.array(z.string()),
+  in_sample: BacktestBrief,
+  out_of_sample: BacktestBrief,
+  periods: z.record(z.string(), z.unknown()),
+  walk_forward: z.record(z.string(), z.unknown()),
+  evaluated_at: z.string().nullable(),
+})
+const Bias = z.enum(['bull', 'bear', 'neutral'])
+export const ResearchAgent = z.object({
+  agent: z.string(),
+  name: z.string(),
+  about: z.string(),
+  status: StageStatus,
+  task: z.string(),
+  error: z.string(),
+  model: z.string(),
+  symbols: z.array(z.string()),
+  sources: z.array(z.string()),
+  candidates: z.number().int(),
+  evidence_count: z.number().int().nullable(),
+  confidence: z.enum(['low', 'medium', 'high']).nullable(),
+  market_view: z.string(),
+  views: z.array(
+    z.object({ symbol: z.string(), bias: Bias, strength: z.string(), horizon: z.string(), evidence_ids: z.array(z.string()), why: z.string() }),
+  ),
+  reviews: z.array(z.object({ candidate_id: z.string(), keep: z.boolean(), bias: Bias, strength: z.string(), why: z.string() })),
+  risks: z.array(z.string()),
+  missing_data: z.array(z.string()),
+  checks: z.array(z.string()),
+  ideas: z.number().int(),
+  backtests_passed: z.number().int(),
+  backtests_failed: z.number().int(),
+  started_at: z.string().nullable(),
+  finished_at: z.string().nullable(),
+})
+export type ResearchAgent = z.infer<typeof ResearchAgent>
+export const ResearchModel = z.object({
+  provider: z.string(),
+  model: z.string(),
+  roles: z.array(z.string()),
+  available: z.boolean().nullable(),
+  free: z.boolean().nullable(),
+  context_length: z.number().int().nullable(),
+  structured_output: z.boolean().nullable(),
+  tool_calls: z.boolean().nullable(),
+  requests: z.number().int(),
+  error_rate: z.number().nullable(),
+  avg_latency_ms: z.number().nullable(),
+  tokens: z.number().int(),
+})
+const Written = { model: z.string(), requests: z.number().int(), tokens: z.number().int(), checks: z.array(z.string()) }
+export const ResearchDetail = ResearchHead.extend({
+  stages: z.array(
+    z.object({
+      key: z.string(),
+      title: z.string(),
+      agent: z.string(),
+      status: StageStatus,
+      note: z.string(),
+      error: z.string(),
+      attempt: z.number().int(),
+      started_at: z.string().nullable(),
+      finished_at: z.string().nullable(),
+    }),
+  ),
+  checks: z.array(z.object({ name: z.string(), status: z.enum(['ok', 'warn', 'fail']), detail: z.string() })),
+  agents: z.array(ResearchAgent),
+  candidates: z.array(
+    z.object({
+      candidate_id: z.string(),
+      agent: z.string(),
+      symbol: z.string(),
+      strategy_id: z.string(),
+      strategy_version: z.number().int(),
+      version_status: z.string(),
+      horizon: z.string(),
+      side: z.string(),
+      entry: z.string().nullable(),
+      stop_loss: z.string().nullable(),
+      targets: z.array(z.string().nullable()),
+      reasons: z.array(z.string()),
+    }),
+  ),
+  decisions: z.array(
+    z.object({
+      decision_id: z.string(),
+      symbol: z.string(),
+      horizon: z.string(),
+      final: z.string(),
+      status: z.string(),
+      score: z.string(),
+      threshold: z.string(),
+      reason: z.string(),
+      rec_id: z.string().nullable(),
+      votes: z.array(z.looseObject({ agent: z.string(), signed: z.string() })),
+    }),
+  ),
+  paper_trades: z.array(
+    z.object({
+      rec_id: z.string(),
+      symbol: z.string(),
+      strategy_id: z.string(),
+      strategy_version: z.number().int().nullable(),
+      agent: z.string().nullable(),
+      published: z.boolean(),
+      status: z.string(),
+      entry_price: z.string().nullable(),
+      exit_reason: z.string().nullable(),
+      net_pnl: z.string().nullable(),
+    }),
+  ),
+  watchlist_reason: z.string(),
+  hypotheses: z.array(
+    z.object({
+      id: z.number().int(),
+      agent: z.string(),
+      kind: z.string(),
+      strategy_id: z.string(),
+      version: z.number().int().nullable(),
+      params: z.record(z.string(), z.unknown()),
+      text: z.string(),
+      status: z.string(),
+      reason: z.string(),
+      trial_no: z.number().int(),
+      result: ResearchTest.nullable(),
+    }),
+  ),
+  review: z
+    .object({
+      overall: z.string(),
+      findings: z.array(z.object({ hypothesis_id: z.number().int(), reading: z.string(), concerns: z.array(z.string()) })),
+      paper_note: z.string(),
+      next_questions: z.array(z.string()),
+      ...Written,
+    })
+    .nullable(),
+  advisor: z
+    .object({
+      headline: z.string(),
+      summary: z.string(),
+      agreements: z.array(z.string()),
+      disagreements: z.array(z.string()),
+      risks: z.array(z.string()),
+      ...Written,
+    })
+    .nullable(),
+  awaiting_approval: z.array(z.object({ strategy_id: z.string(), version: z.number().int(), agent: z.string().nullable() })),
+  llm: z.object({ requests: z.number().int(), limit: z.number().int(), failed: z.number().int(), tokens: z.number().int(), models: z.array(z.string()) }),
+  models: z.array(ResearchModel),
+})
+export type ResearchDetail = z.infer<typeof ResearchDetail>
+export const ResearchEvents = z.object({
+  items: z.array(z.object({ id: z.number().int(), at: z.string(), stage: z.string(), level: z.string(), message: z.string() })),
+})

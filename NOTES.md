@@ -33,7 +33,11 @@
   trade-plan card with R:R bar, data cards, sources with stale badges, stale-price banner, partial-result notice,
   local error boundary, preferences "Forget", feedback). Route `/chat` + nav item; the Advisor page's empty
   detail spot shows the compact chat (AskBox stays for a selected recommendation). 12 tests.
+- 2026-12-28: Manual research: `/research` page, Start researching button (also on AI Advisor; the old scan is now "Quick
+  re-scan"), five agent cards, decisions, backtests with sample size and 95% range, history, stop, retry. Checked in a
+  browser at 1360 and 390 px against an isolated copy.
 ## Next
+- Manual research: deploy after the backend.
 - Milestone E: visual check of the Reproducibility card on a real backtest report.
 - Milestones M1/B/C/D: merge (user decision); visual check of the provenance line.
 - Mobile (Expo) later.

@@ -1,0 +1,854 @@
+{
+ "session": {
+  "id": "bd3270fb-76e4-4763-8224-58893369806e",
+  "status": "completed",
+  "trigger": "manual",
+  "phase": "post_market",
+  "phase_label": "After market close",
+  "session_day": "2026-12-18",
+  "calendar_note": "calendar unverified",
+  "progress": 100,
+  "run_id": "20261218-1233-research-042b45",
+  "created_at": "2026-12-18T12:30:00+00:00",
+  "started_at": "2026-12-18T12:30:00+00:00",
+  "finished_at": "2026-12-18T12:46:30+00:00",
+  "error": "",
+  "summary": {
+   "data_day": "2026-12-18",
+   "agents_completed": 5,
+   "agents_total": 5,
+   "candidates": 1,
+   "decisions": 1,
+   "published": 0,
+   "vetoed": 0,
+   "agent_book": 1,
+   "ideas": 2,
+   "ideas_by_status": {
+    "backlog": 1,
+    "failed": 1
+   },
+   "warnings": [
+    "Holiday calendar: calendar unverified",
+    "Data providers: no health record yet",
+    "Option chains: none stored: option structures cannot be judged",
+    "Fundamentals: no fundamentals file"
+   ],
+   "note": "Paper research only. Past results do not promise future returns."
+  },
+  "can_cancel": false,
+  "can_retry": false,
+  "stages": [
+   {
+    "key": "readiness",
+    "title": "Check system and data",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:30:00+00:00",
+    "finished_at": "2026-12-18T12:30:00+00:00"
+   },
+   {
+    "key": "refresh",
+    "title": "Update market data",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:31:30+00:00",
+    "finished_at": "2026-12-18T12:31:30+00:00"
+   },
+   {
+    "key": "scan",
+    "title": "Scan strategies and collect evidence",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:33:00+00:00",
+    "finished_at": "2026-12-18T12:33:00+00:00"
+   },
+   {
+    "key": "agent:news-trader",
+    "title": "News Trader",
+    "agent": "news-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "key": "agent:fundamental-trader",
+    "title": "Fundamental Trader",
+    "agent": "fundamental-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "key": "agent:technical-trader",
+    "title": "Technical Trader",
+    "agent": "technical-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "key": "agent:option-trader",
+    "title": "Option Trader",
+    "agent": "option-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "key": "agent:fundtech-trader",
+    "title": "Fundamental + Technical",
+    "agent": "fundtech-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:36:00+00:00",
+    "finished_at": "2026-12-18T12:36:00+00:00"
+   },
+   {
+    "key": "consensus",
+    "title": "Combine votes and check risk",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:37:30+00:00",
+    "finished_at": "2026-12-18T12:37:30+00:00"
+   },
+   {
+    "key": "hypotheses",
+    "title": "Turn ideas into testable strategies",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:39:00+00:00",
+    "finished_at": "2026-12-18T12:39:00+00:00"
+   },
+   {
+    "key": "backtest:1",
+    "title": "Backtest swing_ft v2",
+    "agent": "fundtech-trader",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:40:30+00:00",
+    "finished_at": "2026-12-18T12:40:30+00:00"
+   },
+   {
+    "key": "evaluation",
+    "title": "Judge the backtests",
+    "agent": "",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:42:00+00:00",
+    "finished_at": "2026-12-18T12:42:00+00:00"
+   },
+   {
+    "key": "review",
+    "title": "Explain the results",
+    "agent": "performance-reviewer",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:43:30+00:00",
+    "finished_at": "2026-12-18T12:43:30+00:00"
+   },
+   {
+    "key": "advisor",
+    "title": "Financial Advisor summary",
+    "agent": "financial-advisor",
+    "status": "completed",
+    "note": "",
+    "error": "",
+    "attempt": 1,
+    "started_at": "2026-12-18T12:45:00+00:00",
+    "finished_at": "2026-12-18T12:45:00+00:00"
+   }
+  ],
+  "checks": [
+   {
+    "name": "Market",
+    "status": "ok",
+    "detail": "After market close"
+   },
+   {
+    "name": "Holiday calendar",
+    "status": "warn",
+    "detail": "calendar unverified"
+   },
+   {
+    "name": "Daily prices",
+    "status": "ok",
+    "detail": "3 of 3 stocks have the 18 Dec session"
+   },
+   {
+    "name": "Data providers",
+    "status": "warn",
+    "detail": "no health record yet"
+   },
+   {
+    "name": "News feed",
+    "status": "ok",
+    "detail": "1 sources up to date"
+   },
+   {
+    "name": "Option chains",
+    "status": "warn",
+    "detail": "none stored: option structures cannot be judged"
+   },
+   {
+    "name": "Open paper positions",
+    "status": "ok",
+    "detail": "0, watched as usual"
+   },
+   {
+    "name": "Fundamentals",
+    "status": "warn",
+    "detail": "no fundamentals file"
+   },
+   {
+    "name": "Computer",
+    "status": "ok",
+    "detail": "enough free resources"
+   },
+   {
+    "name": "Language models",
+    "status": "ok",
+    "detail": "4 free models available"
+   }
+  ],
+  "agents": [
+   {
+    "agent": "news-trader",
+    "name": "News Trader",
+    "about": "Trades verified news, filings and results; checks source and priced-in; a headline alone is never enough.",
+    "status": "completed",
+    "task": "",
+    "error": "",
+    "model": "z-ai/glm-5.3:free",
+    "symbols": [
+     "AAA"
+    ],
+    "sources": [
+     "nse (tier 1)"
+    ],
+    "candidates": 0,
+    "evidence_count": 1,
+    "confidence": "medium",
+    "market_view": "The trend is steady.",
+    "views": [
+     {
+      "symbol": "AAA",
+      "bias": "bull",
+      "strength": "0.6",
+      "horizon": "swing",
+      "evidence_ids": [
+       "E1"
+      ],
+      "why": "Trend is up."
+     }
+    ],
+    "reviews": [],
+    "risks": [
+     "Results season is near."
+    ],
+    "missing_data": [],
+    "checks": [],
+    "ideas": 0,
+    "backtests_passed": 0,
+    "backtests_failed": 0,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "agent": "fundamental-trader",
+    "name": "Fundamental Trader",
+    "about": "Business quality and valuation; keeps a good company and a good trade at today's price apart.",
+    "status": "completed",
+    "task": "",
+    "error": "",
+    "model": "prime-intellect/intellect-4:free",
+    "symbols": [
+     "AAA",
+     "BBB",
+     "CCC"
+    ],
+    "sources": [
+     "fund"
+    ],
+    "candidates": 0,
+    "evidence_count": 3,
+    "confidence": "medium",
+    "market_view": "The trend is steady.",
+    "views": [
+     {
+      "symbol": "AAA",
+      "bias": "bull",
+      "strength": "0.6",
+      "horizon": "swing",
+      "evidence_ids": [
+       "E1"
+      ],
+      "why": "Trend is up."
+     }
+    ],
+    "reviews": [],
+    "risks": [
+     "Results season is near."
+    ],
+    "missing_data": [],
+    "checks": [],
+    "ideas": 0,
+    "backtests_passed": 0,
+    "backtests_failed": 0,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "agent": "technical-trader",
+    "name": "Technical Trader",
+    "about": "Price, volume and volatility; indicators count only if they add value after costs.",
+    "status": "completed",
+    "task": "",
+    "error": "",
+    "model": "z-ai/glm-5.3:free",
+    "symbols": [
+     "CCC",
+     "BBB",
+     "AAA"
+    ],
+    "sources": [
+     "bars1d"
+    ],
+    "candidates": 0,
+    "evidence_count": 3,
+    "confidence": "medium",
+    "market_view": "The trend is steady.",
+    "views": [
+     {
+      "symbol": "CCC",
+      "bias": "bull",
+      "strength": "0.6",
+      "horizon": "swing",
+      "evidence_ids": [
+       "E1"
+      ],
+      "why": "Trend is up."
+     }
+    ],
+    "reviews": [],
+    "risks": [
+     "Results season is near."
+    ],
+    "missing_data": [],
+    "checks": [],
+    "ideas": 1,
+    "backtests_passed": 0,
+    "backtests_failed": 0,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "agent": "option-trader",
+    "name": "Option Trader",
+    "about": "Index and stock options chosen by premium, liquidity and max loss; defined risk only, never naked selling.",
+    "status": "completed",
+    "task": "",
+    "error": "",
+    "model": "z-ai/glm-5.3:free",
+    "symbols": [
+     "NIFTY",
+     "INDIAVIX"
+    ],
+    "sources": [
+     "bars1d",
+     "daily bars (Angel One)"
+    ],
+    "candidates": 0,
+    "evidence_count": 2,
+    "confidence": "medium",
+    "market_view": "The trend is steady.",
+    "views": [
+     {
+      "symbol": "NIFTY",
+      "bias": "bull",
+      "strength": "0.6",
+      "horizon": "swing",
+      "evidence_ids": [
+       "E1"
+      ],
+      "why": "Trend is up."
+     }
+    ],
+    "reviews": [],
+    "risks": [
+     "Results season is near."
+    ],
+    "missing_data": [
+     "NIFTY: option chain: no stored snapshot for this underlying",
+     "BANKNIFTY: option chain: no stored snapshot for this underlying"
+    ],
+    "checks": [],
+    "ideas": 0,
+    "backtests_passed": 0,
+    "backtests_failed": 0,
+    "started_at": "2026-12-18T12:34:30+00:00",
+    "finished_at": "2026-12-18T12:34:30+00:00"
+   },
+   {
+    "agent": "fundtech-trader",
+    "name": "Fundamental + Technical",
+    "about": "Confluence: sound businesses, timed with technicals, only past thresholds set in advance.",
+    "status": "completed",
+    "task": "",
+    "error": "",
+    "model": "prime-intellect/intellect-4:free",
+    "symbols": [
+     "AAA",
+     "BBB",
+     "CCC"
+    ],
+    "sources": [
+     "fund"
+    ],
+    "candidates": 1,
+    "evidence_count": 3,
+    "confidence": "medium",
+    "market_view": "The trend is steady.",
+    "views": [
+     {
+      "symbol": "AAA",
+      "bias": "bull",
+      "strength": "0.6",
+      "horizon": "swing",
+      "evidence_ids": [
+       "E1"
+      ],
+      "why": "Trend is up."
+     }
+    ],
+    "reviews": [
+     {
+      "candidate_id": "723aa913-a8b3-490a-b3df-2259cf0b6c15",
+      "keep": true,
+      "bias": "bull",
+      "strength": "0.7",
+      "why": "Fits the regime."
+     }
+    ],
+    "risks": [
+     "Results season is near."
+    ],
+    "missing_data": [],
+    "checks": [],
+    "ideas": 1,
+    "backtests_passed": 0,
+    "backtests_failed": 1,
+    "started_at": "2026-12-18T12:36:00+00:00",
+    "finished_at": "2026-12-18T12:36:00+00:00"
+   }
+  ],
+  "candidates": [
+   {
+    "candidate_id": "723aa913-a8b3-490a-b3df-2259cf0b6c15",
+    "agent": "fundtech-trader",
+    "symbol": "AAA",
+    "strategy_id": "swing_ft",
+    "strategy_version": 1,
+    "version_status": "paper",
+    "horizon": "swing",
+    "side": "buy",
+    "entry": "480",
+    "stop_loss": "461.10",
+    "targets": [
+     "518",
+     "537"
+    ],
+    "reasons": [
+     "52-week high on 2x volume"
+    ]
+   }
+  ],
+  "decisions": [
+   {
+    "decision_id": "f4f517f3-b080-4b1f-819a-0b640aa82204",
+    "symbol": "AAA",
+    "horizon": "swing",
+    "final": "no_trade",
+    "status": "no_trade",
+    "score": "0.60000000",
+    "threshold": "0.35000000",
+    "reason": "The regime does not allow this swing setup.",
+    "rec_id": null,
+    "votes": [
+     {
+      "agent": "fundamental-trader",
+      "signed": "0.6",
+      "weight": "0.16000",
+      "source": "view"
+     },
+     {
+      "agent": "fundtech-trader",
+      "signed": "0.6",
+      "weight": "0.2000",
+      "source": "view"
+     },
+     {
+      "agent": "news-trader",
+      "signed": "0.6",
+      "weight": "0.16000",
+      "source": "view"
+     }
+    ]
+   }
+  ],
+  "paper_trades": [
+   {
+    "rec_id": "1fecc248-b145-4397-b85c-0623f4c83e9a",
+    "symbol": "AAA",
+    "strategy_id": "swing_ft",
+    "strategy_version": 1,
+    "agent": "fundtech-trader",
+    "published": false,
+    "status": "proposed",
+    "entry_price": null,
+    "exit_reason": null,
+    "net_pnl": null
+   }
+  ],
+  "watchlist_reason": "",
+  "hypotheses": [
+   {
+    "id": 1,
+    "agent": "technical-trader",
+    "kind": "new_rule",
+    "strategy_id": "",
+    "version": null,
+    "params": {},
+    "text": "Trade gap fills after results.",
+    "status": "backlog",
+    "reason": "needs new rules in code",
+    "trial_no": 0,
+    "result": null
+   },
+   {
+    "id": 2,
+    "agent": "fundtech-trader",
+    "kind": "param_change",
+    "strategy_id": "swing_ft",
+    "version": 2,
+    "params": {
+     "lookback": "20",
+     "atr_mult": "2",
+     "target_r": "2.5",
+     "hold": "10",
+     "fund_min": "50"
+    },
+    "text": "Wider stops suit this market.",
+    "status": "failed",
+    "reason": "out-of-sample PF 1.2 < 1.3",
+    "trial_no": 2,
+    "result": {
+     "strategy_id": "swing_ft",
+     "version": 2,
+     "params": {
+      "lookback": "20",
+      "atr_mult": "2",
+      "target_r": "2.5",
+      "hold": "10",
+      "fund_min": "50"
+     },
+     "version_status": "candidate",
+     "passed": false,
+     "reasons": [
+      "out-of-sample PF 1.2 < 1.3"
+     ],
+     "notes": [],
+     "in_sample": {
+      "trades": 60,
+      "win_rate": 0.5,
+      "expectancy_r": 0.2,
+      "profit_factor": 1.4
+     },
+     "out_of_sample": {
+      "trades": 25,
+      "win_rate": 0.48,
+      "expectancy_r": 0.1,
+      "profit_factor": 1.2
+     },
+     "periods": {},
+     "walk_forward": {},
+     "evaluated_at": "2026-12-18T12:40:30+00:00",
+     "current": {
+      "version": 1,
+      "status": "paper",
+      "out_of_sample": {}
+     }
+    }
+   }
+  ],
+  "review": {
+   "overall": "Small samples.",
+   "findings": [
+    {
+     "hypothesis_id": 2,
+     "reading": "Weak edge.",
+     "concerns": []
+    }
+   ],
+   "paper_note": "",
+   "next_questions": [],
+   "model": "prime-intellect/intellect-4:free",
+   "requests": 1,
+   "tokens": 150,
+   "checks": []
+  },
+  "advisor": {
+   "headline": "No idea qualified.",
+   "summary": "The gates did their job.",
+   "agreements": [],
+   "disagreements": [],
+   "risks": [],
+   "model": "z-ai/glm-5.3:free",
+   "requests": 1,
+   "tokens": 150,
+   "checks": []
+  },
+  "awaiting_approval": [],
+  "llm": {
+   "requests": 7,
+   "limit": 15,
+   "failed": 0,
+   "tokens": 1050,
+   "models": [
+    "prime-intellect/intellect-4:free",
+    "z-ai/glm-5.3:free"
+   ]
+  },
+  "models": [
+   {
+    "provider": "openrouter",
+    "model": "z-ai/glm-5.3:free",
+    "roles": [
+     "news",
+     "fundamental",
+     "technical",
+     "options",
+     "reviewer",
+     "advisor"
+    ],
+    "available": true,
+    "free": true,
+    "context_length": 9,
+    "structured_output": true,
+    "tool_calls": false,
+    "requests": 0,
+    "error_rate": null,
+    "avg_latency_ms": null,
+    "tokens": 0
+   },
+   {
+    "provider": "openrouter",
+    "model": "prime-intellect/intellect-4:free",
+    "roles": [
+     "news",
+     "fundamental",
+     "fundtech",
+     "options",
+     "reviewer",
+     "advisor"
+    ],
+    "available": true,
+    "free": true,
+    "context_length": 9,
+    "structured_output": true,
+    "tool_calls": false,
+    "requests": 0,
+    "error_rate": null,
+    "avg_latency_ms": null,
+    "tokens": 0
+   },
+   {
+    "provider": "openrouter",
+    "model": "openrouter/free",
+    "roles": [
+     "news",
+     "fundamental",
+     "technical",
+     "fundtech",
+     "options",
+     "reviewer",
+     "advisor"
+    ],
+    "available": true,
+    "free": true,
+    "context_length": 9,
+    "structured_output": true,
+    "tool_calls": false,
+    "requests": 0,
+    "error_rate": null,
+    "avg_latency_ms": null,
+    "tokens": 0
+   },
+   {
+    "provider": "openrouter",
+    "model": "particle-ai/particle-1:free",
+    "roles": [
+     "technical",
+     "fundtech"
+    ],
+    "available": true,
+    "free": true,
+    "context_length": 9,
+    "structured_output": true,
+    "tool_calls": false,
+    "requests": 0,
+    "error_rate": null,
+    "avg_latency_ms": null,
+    "tokens": 0
+   }
+  ]
+ },
+ "events": [
+  {
+   "id": 1,
+   "at": "2026-12-18T12:30:00+00:00",
+   "stage": "",
+   "level": "info",
+   "message": "research started (After market close)"
+  },
+  {
+   "id": 2,
+   "at": "2026-12-18T12:30:00+00:00",
+   "stage": "readiness",
+   "level": "info",
+   "message": "Check system and data: completed"
+  },
+  {
+   "id": 3,
+   "at": "2026-12-18T12:31:30+00:00",
+   "stage": "refresh",
+   "level": "info",
+   "message": "Update market data: completed"
+  },
+  {
+   "id": 4,
+   "at": "2026-12-18T12:33:00+00:00",
+   "stage": "scan",
+   "level": "info",
+   "message": "Scan strategies and collect evidence: completed"
+  },
+  {
+   "id": 5,
+   "at": "2026-12-18T12:34:30+00:00",
+   "stage": "agent:news-trader",
+   "level": "info",
+   "message": "News Trader: completed"
+  },
+  {
+   "id": 6,
+   "at": "2026-12-18T12:34:30+00:00",
+   "stage": "agent:fundamental-trader",
+   "level": "info",
+   "message": "Fundamental Trader: completed"
+  },
+  {
+   "id": 7,
+   "at": "2026-12-18T12:34:30+00:00",
+   "stage": "agent:technical-trader",
+   "level": "info",
+   "message": "Technical Trader: completed"
+  },
+  {
+   "id": 8,
+   "at": "2026-12-18T12:34:30+00:00",
+   "stage": "agent:option-trader",
+   "level": "info",
+   "message": "Option Trader: completed"
+  },
+  {
+   "id": 9,
+   "at": "2026-12-18T12:36:00+00:00",
+   "stage": "agent:fundtech-trader",
+   "level": "info",
+   "message": "Fundamental + Technical: completed"
+  },
+  {
+   "id": 10,
+   "at": "2026-12-18T12:37:30+00:00",
+   "stage": "consensus",
+   "level": "info",
+   "message": "Combine votes and check risk: completed"
+  },
+  {
+   "id": 11,
+   "at": "2026-12-18T12:39:00+00:00",
+   "stage": "hypotheses",
+   "level": "info",
+   "message": "Turn ideas into testable strategies: completed"
+  },
+  {
+   "id": 12,
+   "at": "2026-12-18T12:40:30+00:00",
+   "stage": "backtest:1",
+   "level": "info",
+   "message": "Backtest swing_ft v2: completed"
+  },
+  {
+   "id": 13,
+   "at": "2026-12-18T12:42:00+00:00",
+   "stage": "evaluation",
+   "level": "info",
+   "message": "Judge the backtests: completed"
+  },
+  {
+   "id": 14,
+   "at": "2026-12-18T12:43:30+00:00",
+   "stage": "review",
+   "level": "info",
+   "message": "Explain the results: completed"
+  },
+  {
+   "id": 15,
+   "at": "2026-12-18T12:45:00+00:00",
+   "stage": "advisor",
+   "level": "info",
+   "message": "Financial Advisor summary: completed"
+  },
+  {
+   "id": 16,
+   "at": "2026-12-18T12:46:30+00:00",
+   "stage": "",
+   "level": "info",
+   "message": "research completed"
+  }
+ ]
+}
