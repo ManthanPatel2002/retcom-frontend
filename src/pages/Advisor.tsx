@@ -18,6 +18,7 @@ import { incomingQuestion } from '../features/advisorChat/format'
 import { dec, fmt, inr, sign } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { api } from '../lib/http'
+import { shareOf } from '../lib/instruments'
 import { AGENT_IDS, AgentId, type DataQuality, type RecCard, type RecDetail, RecStyle, ScanResult } from '../lib/schemas'
 import { provenanceText } from '../lib/provenance'
 import { ago, istHm, istShort } from '../lib/time'
@@ -131,9 +132,10 @@ function Detail({ id }: { id: string }) {
   async function paperTrade(d: RecDetail) {
     try {
       const found = await api.search(d.symbol)
-      const inst = found.find((i) => i.symbol === d.symbol && i.exchange === d.exchange) ?? found.find((i) => i.symbol === d.symbol)
+      const inst = shareOf(d, found)
       if (!inst) {
-        toast(`${d.symbol} is not in the instrument list.`, 'bad')
+        const share = d.segment === 'delivery' || d.segment === 'intraday'
+        toast(share ? `${d.symbol} is not in the instrument list.` : 'Open the option chain to paper trade this idea.', 'bad')
         return
       }
       const t = d.targets[0]

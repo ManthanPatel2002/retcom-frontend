@@ -37,7 +37,7 @@ export function FundsPage() {
   async function setLimit(e: FormEvent) {
     e.preventDefault()
     try {
-      await api.setLimits(a, loss ? { daily_loss_limit: loss } : {})
+      await api.setLimits(a, { daily_loss_limit: loss || null }) // null removes it; other limits stay
       toast(loss ? `Daily loss limit set to ₹${loss}` : 'Daily loss limit removed')
     } catch (e2) {
       toast(errText(e2), 'bad')

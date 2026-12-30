@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { add, dec, div, fmt, inr, mul, mulInt, pct, sign, sub } from '../decimal'
+import { add, dec, div, fmt, inr, mul, mulInt, pct, sign, sub, typedDec } from '../decimal'
 import { openPnl } from '../pnl'
 
 describe('dec', () => {
@@ -69,5 +69,15 @@ describe('openPnl', () => {
   it('is zero without a quote or quantity', () => {
     expect(openPnl(10, '100', undefined, '1')).toBe(0n)
     expect(openPnl(0, '100', t('110'), '1')).toBe(0n)
+  })
+})
+
+describe('typedDec', () => {
+  it('reads a finished price', () => {
+    expect(typedDec('990.5')).toBe(dec('990.5'))
+    expect(typedDec(' 990 ')).toBe(dec('990'))
+  })
+  it.each(['', '.', 'abc', '1.', '.5', '-5', '1e5', '1,000'])('gives null for %j and never throws', (v) => {
+    expect(typedDec(v)).toBeNull()
   })
 })

@@ -28,8 +28,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     signOut: async () => {
       await api.logout().catch(() => undefined)
       sessionStorage.removeItem(KEY)
-      qc.clear()
-      await qc.invalidateQueries({ queryKey: ['me'] })
+      setAccountId(null)
+      await qc.cancelQueries()
+      // Set, not cleared: this tells the open page that nobody is signed in, so it shows the login
+      // form. Everything else the user has loaded is then dropped.
+      qc.setQueryData(['me'], null)
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
     },
   }
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>

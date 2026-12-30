@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { TicketCtx, type TicketOpen } from '../ctx/ticket'
-import { dec, fmt, mulInt } from '../lib/decimal'
+import { dec, fmt, mulInt, typedDec } from '../lib/decimal'
 import { ui } from '../lib/endpoints'
 import { usePaperFunds } from '../lib/hooks'
 import { tradeRisk } from '../lib/risk'
@@ -10,6 +10,7 @@ import { useQuotes } from '../ctx/live'
 import type { Instrument } from '../lib/schemas'
 import { useSession } from '../ctx/session'
 import { errText, useToast } from '../ctx/toast'
+import { Boundary } from './ErrorBoundary'
 
 type Side = 'BUY' | 'SELL'
 
@@ -18,7 +19,11 @@ export function TicketProvider({ children }: { children: ReactNode }) {
   return (
     <TicketCtx.Provider value={setOpen}>
       {children}
-      {open && <Ticket {...open} onClose={() => setOpen(null)} />}
+      {open && (
+        <Boundary key={open.inst.token}>
+          <Ticket {...open} onClose={() => setOpen(null)} />
+        </Boundary>
+      )}
     </TicketCtx.Provider>
   )
 }
@@ -45,7 +50,7 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, from, onClose }: Ti
   const [err, setErr] = useState('')
   const q = useQuotes([inst.token]).get(inst.token)
   const qty = lots * inst.lot_size
-  const ref = type === 'LIMIT' || type === 'SL' ? dec(price || '0') : dec(q?.p ?? '0')
+  const ref = type === 'LIMIT' || type === 'SL' ? typedDec(price) ?? 0n : dec(q?.p ?? '0')
   const value = mulInt(ref, qty)
   const funds = usePaperFunds(account?.id ?? null)
   const prefs = useQuery({ queryKey: ['settings'], queryFn: ui.settings, staleTime: 60_000 })
@@ -136,7 +141,7 @@ function Ticket({ inst, side: side0, qty: qty0, product: p0, from, onClose }: Ti
             {(type === 'LIMIT' || type === 'SL') && (
               <label className="grow">
                 Price (tick {inst.tick_size})
-                <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} required pattern="\d+(\.\d+)?" />
+                <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} aria-invalid={price !== '' && typedDec(price) === null} required pattern="\d+(\.\d+)?" />
               </label>
             )}
             {(type === 'SL' || type === 'SL_M') && (

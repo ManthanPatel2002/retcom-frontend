@@ -3,7 +3,7 @@ import { useLocation } from 'react-router'
 
 // B-05: a render error in one page must not blank the whole app (navigation, kill switch and the
 // other pages stay usable). The boundary resets when the route changes.
-class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
   static getDerivedStateFromError(): { failed: boolean } {
     return { failed: true }

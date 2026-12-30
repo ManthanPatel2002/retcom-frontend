@@ -1,5 +1,6 @@
 # Notes
 ## Done
+- 2026-12-30 (branch `fix/p1-defects`, QA RQA-0001, 0002, 0003, 0006): "Paper trade it" finds NSE shares (`lib/instruments.ts`, RELIANCE = RELIANCE-EQ); Sign out shows the login form at once; the order ticket survives any typed price and has its own error boundary; clearing the daily loss limit sends `null`, the other limits stay.
 - 2026-12-29 /scoreboard page: backtest beside paper result, new versions with admin buttons, daily job times.
 - 2026-12-18 market-intelligence (merged PR #4, follow-up #5 adds the rec data-quality line; served by retcom-ui): /scanner, /providers, /system pages, alerts inbox, rec-detail evidence, agents calibration card, zod mirrors (opportunity-event.v1, rec-card fields), B-05 crash fix + error boundary. Browser-checked against a throwaway DB. Next: workspace docs/implementation/FINAL_REPORT.md §24.
 - 2026-12-05: Nakshatra AI UI (React 19 + Vite, TS strict): shell, Command Center, AI Advisor (+ Ask SSE, Re-scan),

@@ -5,6 +5,11 @@ const DP = 6
 
 export type Dec = bigint
 
+/** For text that is still being typed ("", ".", "abc"): null instead of an error. */
+export function typedDec(v: string): Dec | null {
+  return /^\d+(\.\d+)?$/.test(v.trim()) ? dec(v) : null
+}
+
 export function dec(v: string | number | null | undefined): Dec {
   if (v === null || v === undefined || v === '') return 0n
   const s = typeof v === 'number' ? v.toFixed(DP) : v.trim()
